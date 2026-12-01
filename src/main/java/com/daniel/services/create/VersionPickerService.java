@@ -1,7 +1,7 @@
 package com.daniel.services.create;
 
 import com.daniel.components.create.ServerSoftware;
-import com.daniel.services.logger.AwesomeLogger;
+import com.daniel.utils.logger.AwesomeLogger;
 import org.json.JSONArray;
 import org.json.JSONObject;
 

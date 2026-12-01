@@ -1,4 +1,4 @@
-package com.daniel.services.logger;
+package com.daniel.utils.logger;
 
 import com.daniel.services.create.VersionPickerService;
 import org.slf4j.Logger;
