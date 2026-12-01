@@ -1,0 +1,26 @@
+.picker {
+    width: 30rem;
+    height: 15rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.picker-header {
+    font-size: 1.2rem;
+}
+
+.picker-list-box {
+    background-color: var(--vaadin-background-container);
+    border-radius: var(--vaadin-chip-border-radius);
+    border: 1px solid var(--vaadin-border-color-secondary);
+}
+
+.picker-list-box vaadin-item[aria-selected="true"] {
+    background-color: var(--vaadin-grid-row-selected-background-color);
+}
+
+.picker-list-box vaadin-item {
+
+}
