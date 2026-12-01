@@ -11,7 +11,7 @@ import java.util.List;
 
 public class VersionPickerService {
 
-    public static List<String> getVersions(ServerSoftware software) {
+    public static List<String> getMcVersions(ServerSoftware software) {
         List<String> versions;
 
         switch (software) {
