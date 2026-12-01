@@ -1,5 +1,10 @@
 @import "components/version-picker-component.css";
 
+html {
+    color-scheme: light dark;
+    --aura-background-color-dark: #101014;
+}
+
 .app-logo {
     border-radius: min(40%, var(--vaadin-radius-m));
     margin-inline-start: var(--vaadin-padding-inline-container);
