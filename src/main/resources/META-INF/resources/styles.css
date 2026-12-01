@@ -8,6 +8,10 @@
     font-size: var(--aura-font-size-l);
 }
 
+.app-description {
+    font-size: var(--aura-font-size-s);
+}
+
 .app-footer {
     color: var(--vaadin-text-color-secondary);
     font-size: var(--aura-font-size-s);

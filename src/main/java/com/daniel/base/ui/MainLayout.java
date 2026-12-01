@@ -31,8 +31,13 @@ public final class MainLayout extends AppLayout {
         Span appName = new Span("YASMM");
         appName.addClassName("app-name");
 
-        var header = new HorizontalLayout(appLogo, appName);
-        header.setAlignItems(FlexComponent.Alignment.CENTER);
+        Span appDescription = new Span("Yet Another Server Manager for Minecraft");
+        appDescription.addClassName("app-description");
+
+        HorizontalLayout logoAndName = new HorizontalLayout(appLogo, appName);
+        VerticalLayout header = new VerticalLayout(logoAndName, appDescription);
+        header.setMaxWidth("15rem");
+        header.setAlignItems(FlexComponent.Alignment.START);
         header.setPadding(true);
         return header;
     }
