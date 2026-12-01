@@ -11,6 +11,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
 
 public class VersionPickerService {
 
@@ -19,7 +21,8 @@ public class VersionPickerService {
     }
 
     public String getVersions(ServerSoftware software) {
-        String versions;
+        List<String> versions;
+
         switch (software) {
             case VANILLA -> versions = getVanillaVersions();
             case FABRIC -> versions = "";
@@ -28,14 +31,12 @@ public class VersionPickerService {
         return "";
     }
 
-    private String getVanillaVersions() {
-        String response = queryUrl("https://piston-meta.mojang.com/mc/game/version_manifest.json");
+    private List<String> getVanillaVersions() {
+        String response = queryUrl("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");
 
+        List<String> versions = new ArrayList<>();
         try {
             JSONObject jsonObject = new JSONObject(response);
-            JSONArray versions = jsonObject.getJSONArray("versions");
-            for (int i = 0; i < versions.length() - 1; i++) {
-                System.out.println(versions.getJSONObject(i).getString("id"));
             JSONArray jsonArray = jsonObject.getJSONArray("versions");
             for (int i = 0; i < jsonArray.length() - 1; i++) {
                 JSONObject currentJsonObject = jsonArray.getJSONObject(i);
@@ -45,6 +46,7 @@ public class VersionPickerService {
                 if (versionType.equals("release")) {
                     int versionAsInt = Integer.parseInt(currentVersion.replaceAll("\\.", ""));
                     if (versionAsInt > 124) {
+                        versions.add(currentVersion);
                     }
                 }
             }
@@ -52,7 +54,7 @@ public class VersionPickerService {
             throw new RuntimeException(e);
         }
 
-        return "";
+        return versions;
     }
 
     private String queryUrl(String url) {
