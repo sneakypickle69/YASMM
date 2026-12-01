@@ -42,12 +42,11 @@ public class VersionPickerService {
         try {
             HttpResponse<String> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
             getLogger().info("HTTP request successful");
+            return response.body();
         } catch (IOException | InterruptedException e) {
             getLogger().error("Failed to send HTTP request");
             throw new RuntimeException(e);
         }
-
-        return "";
     }
 
     private Logger getLogger() {
