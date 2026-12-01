@@ -1,6 +1,8 @@
 package com.daniel.services.create;
 
 import com.daniel.components.create.ServerSoftware;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,7 +29,18 @@ public class VersionPickerService {
     }
 
     private String getVanillaVersions() {
-        queryUrl("https://piston-meta.mojang.com/mc/game/version_manifest.json");
+        String response = queryUrl("https://piston-meta.mojang.com/mc/game/version_manifest.json");
+
+        try {
+            JSONObject jsonObject = new JSONObject(response);
+            JSONArray versions = jsonObject.getJSONArray("versions");
+            for (int i = 0; i < versions.length() - 1; i++) {
+                System.out.println(versions.getJSONObject(i).getString("id"));
+            }
+        } catch (Exception e) {
+            getLogger().error("Failed to create JSON object");
+            throw new RuntimeException(e);
+        }
 
         return "";
     }
