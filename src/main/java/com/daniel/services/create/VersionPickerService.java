@@ -36,9 +36,19 @@ public class VersionPickerService {
             JSONArray versions = jsonObject.getJSONArray("versions");
             for (int i = 0; i < versions.length() - 1; i++) {
                 System.out.println(versions.getJSONObject(i).getString("id"));
+            JSONArray jsonArray = jsonObject.getJSONArray("versions");
+            for (int i = 0; i < jsonArray.length() - 1; i++) {
+                JSONObject currentJsonObject = jsonArray.getJSONObject(i);
+
+                String currentVersion = currentJsonObject.getString("id");
+                String versionType = currentJsonObject.getString("type");
+                if (versionType.equals("release")) {
+                    int versionAsInt = Integer.parseInt(currentVersion.replaceAll("\\.", ""));
+                    if (versionAsInt > 124) {
+                    }
+                }
             }
         } catch (Exception e) {
-            getLogger().error("Failed to create JSON object");
             throw new RuntimeException(e);
         }
 
