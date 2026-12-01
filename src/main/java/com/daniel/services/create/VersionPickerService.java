@@ -12,12 +12,13 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class VersionPickerService {
 
     public VersionPickerService() {
-        getVersions(ServerSoftware.VANILLA);
+        getVersions(ServerSoftware.PURPUR);
     }
 
     public String getVersions(ServerSoftware software) {
@@ -25,7 +26,7 @@ public class VersionPickerService {
 
         switch (software) {
             case VANILLA -> versions = getVanillaVersions();
-            case FABRIC -> versions = "";
+            case PURPUR -> versions = getPurpurVersions();
         }
 
         return "";
@@ -53,6 +54,24 @@ public class VersionPickerService {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+
+        return versions;
+    }
+
+    private List<String> getPurpurVersions() {
+        String response = queryUrl("https://api.purpurmc.org/v2/purpur");
+        List<String> versions = new ArrayList<>();
+        try {
+            JSONObject jsonObject = new JSONObject(response);
+            JSONArray jsonArray = jsonObject.getJSONArray("versions");
+            for (int i = 0; i < jsonArray.length() - 1; i++) {
+                versions.add(jsonArray.getString(i));
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        Collections.reverse(versions);
 
         return versions;
     }
