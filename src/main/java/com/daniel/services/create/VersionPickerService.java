@@ -1,15 +1,10 @@
 package com.daniel.services.create;
 
 import com.daniel.components.create.ServerSoftware;
-import com.daniel.utils.logger.AwesomeLogger;
+import com.daniel.utils.webrequests.WebRequests;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -29,7 +24,7 @@ public class VersionPickerService {
     }
 
     private static List<String> getVanillaVersions() {
-        String response = queryUrl("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");
+        String response = WebRequests.queryUrl("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");
 
         List<String> versions = new ArrayList<>();
         try {
@@ -55,7 +50,7 @@ public class VersionPickerService {
     }
 
     private static List<String> getPurpurVersions() {
-        String response = queryUrl("https://api.purpurmc.org/v2/purpur");
+        String response = WebRequests.queryUrl("https://api.purpurmc.org/v2/purpur");
         List<String> versions = new ArrayList<>();
         try {
             JSONObject jsonObject = new JSONObject(response);
@@ -71,23 +66,4 @@ public class VersionPickerService {
 
         return versions;
     }
-
-    private static String queryUrl(String url) {
-        HttpClient httpClient = HttpClient.newHttpClient();
-        HttpRequest httpRequest = HttpRequest.newBuilder()
-                .uri(URI.create(url))
-                .GET()
-                .build();
-
-        try {
-            HttpResponse<String> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
-            AwesomeLogger.info("HTTP request successful");
-            return response.body();
-        } catch (IOException | InterruptedException e) {
-            AwesomeLogger.error("Failed to send HTTP request");
-            throw new RuntimeException(e);
-        }
-    }
-
-
 }
