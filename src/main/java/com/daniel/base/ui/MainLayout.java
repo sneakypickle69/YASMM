@@ -20,16 +20,15 @@ public final class MainLayout extends AppLayout {
 
     MainLayout() {
         setPrimarySection(Section.DRAWER);
-        addToDrawer(createApplicationHeader(), createApplicationDrawer(), createApplicationFooter());
+        addToDrawer(createApplicationHeader(), createApplicationDrawer());
     }
 
     private Component createApplicationHeader() {
-        // TODO Replace with real application logo and name
-        var appLogo = new Avatar("My Application");
+        Avatar appLogo = new Avatar("YASMM");
         appLogo.addClassName("app-logo");
         appLogo.addThemeVariants(AvatarVariant.AURA_FILLED, AvatarVariant.XSMALL);
 
-        var appName = new Span("My Application");
+        Span appName = new Span("YASMM");
         appName.addClassName("app-name");
 
         var header = new HorizontalLayout(appLogo, appName);
@@ -39,20 +38,13 @@ public final class MainLayout extends AppLayout {
     }
 
     private Component createApplicationDrawer() {
-        var scroller = new Scroller(createSideNav());
+        Scroller scroller = new Scroller(createSideNav());
         scroller.addThemeVariants(ScrollerVariant.OVERFLOW_INDICATORS);
         return scroller;
     }
 
-    private Component createApplicationFooter() {
-        var footer = new VerticalLayout(new Span("Made with ❤️ with Vaadin"));
-        footer.setAlignItems(FlexComponent.Alignment.CENTER);
-        footer.addClassName("app-footer");
-        return footer;
-    }
-
     private SideNav createSideNav() {
-        var nav = new SideNav();
+        SideNav nav = new SideNav();
         nav.setMinWidth(200, Unit.PIXELS);
         MenuConfiguration.getMenuEntries().forEach(entry -> nav.addItem(createSideNavItem(entry)));
         return nav;
