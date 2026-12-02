@@ -8,10 +8,12 @@ import com.vaadin.flow.component.listbox.ListBox;
 public class ServerSoftwarePicker extends Div {
     private ListBox<String> softwarePicker;
 
-    public ServerSoftwarePicker() {
+    public ServerSoftwarePicker(ServerSoftware software) {
         addClassName("picker");
 
         render();
+
+        setSelectedSoftware(software);
     }
 
     private void render() {
@@ -38,5 +40,9 @@ public class ServerSoftwarePicker extends Div {
 
     public ServerSoftware getSelectedSoftware() {
         return ServerSoftware.getByValue(softwarePicker.getValue());
+    }
+
+    public void setSelectedSoftware(ServerSoftware software) {
+        softwarePicker.setValue(software.getSoftwareName());
     }
 }
