@@ -10,6 +10,7 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.router.Route;
 
 @Route("create")
+@StyleSheet("views/server-creation-view.css")
 public class ServerCreationView extends VerticalLayout {
     public ServerCreationView() {
         add(createTextArea(), createPickerComponents());
