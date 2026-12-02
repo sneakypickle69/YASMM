@@ -24,7 +24,7 @@ public class ServerCreationView extends VerticalLayout {
 
     private void addSoftwarePickerListener(ServerSoftwarePicker softwarePicker, VersionPickerComponent versionPickerComponent) {
         softwarePicker.addClickListener(event -> {
-            versionPickerComponent.setServerSoftware(softwarePicker.getSelectedSoftware());
+            versionPickerComponent.updateServerSoftware(softwarePicker.getSelectedSoftware());
         });
     }
 }
