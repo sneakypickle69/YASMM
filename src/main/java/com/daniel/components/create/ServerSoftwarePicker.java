@@ -1,10 +1,12 @@
 package com.daniel.components.create;
 
 import com.daniel.services.create.ServerSoftwarePickerService;
+import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.listbox.ListBox;
 
+@StyleSheet("components/picker-components.css")
 public class ServerSoftwarePicker extends Div {
     private ListBox<String> softwarePicker;
 
