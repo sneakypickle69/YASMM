@@ -36,4 +36,8 @@ public class ServerSoftwarePicker extends Div {
 
         return softwarePicker;
     }
+
+    public ServerSoftware getSelectedSoftware() {
+        return ServerSoftware.getByValue(softwarePicker.getValue());
+    }
 }
