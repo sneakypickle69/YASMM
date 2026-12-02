@@ -14,4 +14,13 @@ public enum ServerSoftware {
     public String getSoftwareName() {
         return software;
     }
+
+    public static ServerSoftware getByValue(String value) {
+        for (ServerSoftware software  : values()) {
+            if (software.getSoftwareName().equals(value)) {
+                return software;
+            }
+        }
+        return null;
+    }
 }
