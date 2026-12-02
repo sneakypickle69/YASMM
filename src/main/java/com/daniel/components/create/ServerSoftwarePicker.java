@@ -32,7 +32,6 @@ public class ServerSoftwarePicker extends Div {
         softwarePicker.setItems(ServerSoftwarePickerService.getAvailableServerSoftware());
 
         softwarePicker.addClassName("picker-list-box");
-        softwarePicker.setSizeFull();
 
         return softwarePicker;
     }

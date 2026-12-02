@@ -1,7 +1,4 @@
 .picker {
-    width: 30rem;
-    height: 15rem;
-
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -12,6 +9,9 @@
 }
 
 .picker-list-box {
+    width: 30rem;
+    height: 15rem;
+
     background-color: var(--vaadin-background-container);
     border-radius: var(--vaadin-chip-border-radius);
     border: 1px solid var(--vaadin-border-color-secondary);

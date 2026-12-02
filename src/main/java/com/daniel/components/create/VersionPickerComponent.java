@@ -33,7 +33,6 @@ public class VersionPickerComponent extends Div {
         versionPicker.setItems(VersionPickerService.getMcVersions(serverSoftware));
 
         versionPicker.addClassName("picker-list-box");
-        versionPicker.setSizeFull();
 
         return versionPicker;
     }
