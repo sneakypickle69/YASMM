@@ -7,10 +7,10 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.listbox.ListBox;
 
 @StyleSheet("components/picker-components.css")
-public class VersionPickerComponent extends Div {
+public class VersionPicker extends Div {
     private ServerSoftware serverSoftware;
 
-    public VersionPickerComponent(ServerSoftware serverSoftware) {
+    public VersionPicker(ServerSoftware serverSoftware) {
         this.serverSoftware = serverSoftware;
 
         addClassName("picker");

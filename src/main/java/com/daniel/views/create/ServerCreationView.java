@@ -2,7 +2,8 @@ package com.daniel.views.create;
 
 import com.daniel.components.create.ServerSoftware;
 import com.daniel.components.create.ServerSoftwarePicker;
-import com.daniel.components.create.VersionPickerComponent;
+import com.daniel.components.create.VersionPicker;
+import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
@@ -18,16 +19,16 @@ public class ServerCreationView extends VerticalLayout {
         ServerSoftware defaultSoftware = ServerSoftware.VANILLA;
 
         ServerSoftwarePicker serverSoftwarePicker = new ServerSoftwarePicker(defaultSoftware);
-        VersionPickerComponent versionPicker = new VersionPickerComponent(defaultSoftware);
+        VersionPicker versionPicker = new VersionPicker(defaultSoftware);
 
         addSoftwarePickerListener(serverSoftwarePicker, versionPicker);
 
         return new HorizontalLayout(serverSoftwarePicker, versionPicker);
     }
 
-    private void addSoftwarePickerListener(ServerSoftwarePicker softwarePicker, VersionPickerComponent versionPickerComponent) {
+    private void addSoftwarePickerListener(ServerSoftwarePicker softwarePicker, VersionPicker versionPicker) {
         softwarePicker.addClickListener(event -> {
-            versionPickerComponent.updateServerSoftware(softwarePicker.getSelectedSoftware());
+            versionPicker.updateServerSoftware(softwarePicker.getSelectedSoftware());
         });
     }
 
