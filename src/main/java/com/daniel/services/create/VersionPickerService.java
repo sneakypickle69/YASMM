@@ -16,6 +16,7 @@ public class VersionPickerService {
 
         switch (software) {
             case VANILLA -> versions = getVanillaVersions();
+            case FABRIC -> versions = getFabricVersions();
             case PURPUR -> versions = getPurpurVersions();
             default -> versions = Collections.emptyList();
         }
@@ -40,6 +41,26 @@ public class VersionPickerService {
                     if (versionAsInt > 124) {
                         versions.add(currentVersion);
                     }
+                }
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        return versions;
+    }
+
+    private static List<String> getFabricVersions() {
+        String response = WebRequests.queryUrl("https://meta.fabricmc.net/v2/versions/game");
+        List<String> versions = new ArrayList<>();
+
+        try {
+            JSONArray jsonArray = new JSONArray(response);
+            for (int i = 0; i < jsonArray.length() - 1; i++) {
+                JSONObject currentJsonObject = jsonArray.getJSONObject(i);
+
+                if (currentJsonObject.getBoolean("stable")) {
+                    versions.add(currentJsonObject.getString("version"));
                 }
             }
         } catch (Exception e) {
