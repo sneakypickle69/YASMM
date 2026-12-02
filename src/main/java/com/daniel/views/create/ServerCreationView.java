@@ -5,12 +5,13 @@ import com.daniel.components.create.ServerSoftwarePicker;
 import com.daniel.components.create.VersionPickerComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.router.Route;
 
 @Route("create")
 public class ServerCreationView extends VerticalLayout {
     public ServerCreationView() {
-        add(createPickerComponents());
+        add(createTextArea(), createPickerComponents());
     }
 
     private HorizontalLayout createPickerComponents() {
@@ -26,5 +27,11 @@ public class ServerCreationView extends VerticalLayout {
         softwarePicker.addClickListener(event -> {
             versionPickerComponent.updateServerSoftware(softwarePicker.getSelectedSoftware());
         });
+    }
+
+    private TextArea createTextArea() {
+        TextArea textArea = new TextArea("Server name");
+
+        return textArea;
     }
 }
