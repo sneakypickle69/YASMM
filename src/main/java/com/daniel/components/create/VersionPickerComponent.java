@@ -38,7 +38,7 @@ public class VersionPickerComponent extends Div {
         return versionPicker;
     }
 
-    private void updateServerSoftware(ServerSoftware serverSoftware) {
+    public void setServerSoftware(ServerSoftware serverSoftware) {
         this.serverSoftware = serverSoftware;
     }
 }
