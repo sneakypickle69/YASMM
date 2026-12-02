@@ -6,6 +6,8 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.listbox.ListBox;
 
 public class ServerSoftwarePicker extends Div {
+    private ListBox<String> softwarePicker;
+
     public ServerSoftwarePicker() {
         addClassName("picker");
 
@@ -25,13 +27,13 @@ public class ServerSoftwarePicker extends Div {
     }
 
     private ListBox<String> createListBoxComponent() {
-        ListBox<String> versionPicker = new ListBox<>();
+        softwarePicker = new ListBox<>();
 
-        versionPicker.setItems(ServerSoftwarePickerService.getAvailableServerSoftware());
+        softwarePicker.setItems(ServerSoftwarePickerService.getAvailableServerSoftware());
 
-        versionPicker.addClassName("picker-list-box");
-        versionPicker.setSizeFull();
+        softwarePicker.addClassName("picker-list-box");
+        softwarePicker.setSizeFull();
 
-        return versionPicker;
+        return softwarePicker;
     }
 }
