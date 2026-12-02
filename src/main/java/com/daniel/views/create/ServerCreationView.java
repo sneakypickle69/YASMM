@@ -15,8 +15,10 @@ public class ServerCreationView extends VerticalLayout {
     }
 
     private HorizontalLayout createPickerComponents() {
-        ServerSoftwarePicker serverSoftwarePicker = new ServerSoftwarePicker();
-        VersionPickerComponent versionPicker = new VersionPickerComponent(ServerSoftware.VANILLA);
+        ServerSoftware defaultSoftware = ServerSoftware.VANILLA;
+
+        ServerSoftwarePicker serverSoftwarePicker = new ServerSoftwarePicker(defaultSoftware);
+        VersionPickerComponent versionPicker = new VersionPickerComponent(defaultSoftware);
 
         addSoftwarePickerListener(serverSoftwarePicker, versionPicker);
 
