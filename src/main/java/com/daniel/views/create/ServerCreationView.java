@@ -30,7 +30,7 @@ public class ServerCreationView extends VerticalLayout {
     }
 
     private void addSoftwarePickerListener(ServerSoftwarePicker softwarePicker, VersionPicker versionPicker) {
-        softwarePicker.addClickListener(_ -> versionPicker.updateServerSoftware(softwarePicker.getSelectedSoftware()));
+		softwarePicker.addClickListener(_ -> versionPicker.updateServerSoftware(softwarePicker.getSelectedSoftware(), versionPicker.getValue()));
     }
 
     private TextField createServerNameTextField() {
