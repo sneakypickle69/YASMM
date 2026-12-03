@@ -1,8 +1,13 @@
-.server-name-text-field label {
+.server-name-text-field label, .port-text-field label {
 	font-size: 1.2rem;
 }
 
 .server-name-text-field {
 	width: 25rem;
+	font-size: 1rem;
+}
+
+.port-text-field {
+	width: 15rem;
 	font-size: 1rem;
 }
