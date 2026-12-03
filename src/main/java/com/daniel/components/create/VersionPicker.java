@@ -6,22 +6,25 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.listbox.ListBox;
 
+import java.util.List;
+
 @StyleSheet("components/picker-components.css")
 public class VersionPicker extends Div {
     private ServerSoftware serverSoftware;
+	private ListBox<String> mcVersionPicker;
 
     public VersionPicker(ServerSoftware serverSoftware) {
         this.serverSoftware = serverSoftware;
 
         addClassName("picker");
 
-        render();
+        render(null);
     }
 
-    private void render() {
+    private void render(String selectedVersion) {
         removeAll();
 
-        add(createHeaderComponent(), createListBoxComponent());
+        add(createHeaderComponent(), createListBoxComponent(selectedVersion));
     }
 
     private Span createHeaderComponent() {
@@ -30,17 +33,28 @@ public class VersionPicker extends Div {
         return header;
     }
 
-    private ListBox<String> createListBoxComponent() {
-        ListBox<String> versionPicker = new ListBox<>();
-        versionPicker.setItems(VersionPickerService.getMcVersions(serverSoftware));
+    private ListBox<String> createListBoxComponent(String selectedVersion) {
+		List<String> versions = VersionPickerService.getMcVersions(serverSoftware);
+	    mcVersionPicker = new ListBox<>();
 
-        versionPicker.addClassName("picker-list-box");
+		mcVersionPicker.setItems(versions);
+        mcVersionPicker.addClassName("picker-list-box");
 
-        return versionPicker;
+		if (selectedVersion != null && !selectedVersion.isEmpty() && versions.contains(selectedVersion)) {
+			mcVersionPicker.setValue(selectedVersion);
+		} else {
+			mcVersionPicker.setValue(versions.getFirst());
+		}
+
+        return mcVersionPicker;
     }
 
-    public void updateServerSoftware(ServerSoftware serverSoftware) {
+    public void updateServerSoftware(ServerSoftware serverSoftware, String selectedVersion) {
         this.serverSoftware = serverSoftware;
-        render();
+        render(selectedVersion);
     }
+
+	public String getValue() {
+		return mcVersionPicker.getValue();
+	}
 }
