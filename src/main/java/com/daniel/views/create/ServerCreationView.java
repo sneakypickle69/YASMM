@@ -38,6 +38,7 @@ public class ServerCreationView extends VerticalLayout {
 		String validRegex = "[a-zA-Z0-9][a-zA-Z0-9_.-]+";
 
 		textField.addClassName("server-name-text-field");
+		textField.setRequired(true);
 		textField.setPattern(validRegex);
 		textField.setPlaceholder("MyAwesomeServer");
 		textField.setValueChangeMode(ValueChangeMode.EAGER);
@@ -60,7 +61,9 @@ public class ServerCreationView extends VerticalLayout {
 		TextField textField = new TextField("Port:");
 
 		textField.addClassName("port-text-field");
+		textField.setRequired(true);
 		textField.setValue(String.valueOf(PortUtils.findFreePort()));
+		textField.setTooltipText("It is not recommended to change this number, unless you know what you are doing.");
 
 		return textField;
 	}
