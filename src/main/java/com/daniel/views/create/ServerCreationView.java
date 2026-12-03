@@ -7,13 +7,15 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.Route;
 
 @Route("create")
 @StyleSheet("views/server-creation-view.css")
 public class ServerCreationView extends VerticalLayout {
     public ServerCreationView() {
-        add(createTextArea(), createPickerComponents());
+        add(createTextField(), createPickerComponents());
     }
 
     private HorizontalLayout createPickerComponents() {
@@ -28,14 +30,15 @@ public class ServerCreationView extends VerticalLayout {
     }
 
     private void addSoftwarePickerListener(ServerSoftwarePicker softwarePicker, VersionPicker versionPicker) {
-        softwarePicker.addClickListener(event -> {
-            versionPicker.updateServerSoftware(softwarePicker.getSelectedSoftware());
-        });
+        softwarePicker.addClickListener(_ -> versionPicker.updateServerSoftware(softwarePicker.getSelectedSoftware()));
     }
 
-    private TextArea createTextArea() {
-        TextArea textArea = new TextArea("Server name");
+    private TextField createTextField() {
+        TextField textField = new TextField("Server name");
 
-        return textArea;
+		textField.addClassName("server-name-text-field");
+		textField.setPattern("[a-zA-Z0-9][a-zA-Z0-9_.-]+");
+
+		return textField;
     }
 }
