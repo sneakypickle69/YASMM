@@ -37,6 +37,7 @@ public class ServerCreationView extends VerticalLayout {
 
 		textField.addClassName("server-name-text-field");
 		textField.setPattern("[a-zA-Z0-9][a-zA-Z0-9_.-]+");
+		textField.setPlaceholder("MyAwesomeServer");
 
 		return textField;
     }
