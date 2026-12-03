@@ -8,6 +8,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.Route;
 
 @Route("create")
@@ -34,10 +35,23 @@ public class ServerCreationView extends VerticalLayout {
 
     private TextField createServerNameTextField() {
         TextField textField = new TextField("Server name:");
+		String validRegex = "[a-zA-Z0-9][a-zA-Z0-9_.-]+";
 
 		textField.addClassName("server-name-text-field");
-		textField.setPattern("[a-zA-Z0-9][a-zA-Z0-9_.-]+");
+		textField.setPattern(validRegex);
 		textField.setPlaceholder("MyAwesomeServer");
+		textField.setValueChangeMode(ValueChangeMode.EAGER);
+		textField.addValueChangeListener(event -> {
+			if (event.getValue().contains(" ")) {
+				textField.setErrorMessage("Name cannot include space");
+			} else if (!event.getValue().substring(0, 1).matches("[a-zA-Z0-9]"))  {
+				textField.setErrorMessage("Name can't begin with a special character");
+			} else if (event.getValue().length() == 1) {
+				textField.setErrorMessage("Name must be at least two characters");
+			} else {
+				textField.setErrorMessage("Name should only contain letters, numbers or . - _");
+			}
+		});
 
 		return textField;
     }
