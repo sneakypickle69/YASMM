@@ -23,7 +23,7 @@ public class VersionPickerService {
         return versions;
     }
 
-    private static List<String> getVanillaVersions() {
+    private List<String> getVanillaVersions() {
         String response = WebRequests.queryUrl("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");
 
         List<String> versions = new ArrayList<>();
@@ -51,7 +51,7 @@ public class VersionPickerService {
         return versions;
     }
 
-    private static List<String> getFabricVersions() {
+    private List<String> getFabricVersions() {
         String response = WebRequests.queryUrl("https://meta.fabricmc.net/v2/versions/game");
         List<String> versions = new ArrayList<>();
 
@@ -73,7 +73,7 @@ public class VersionPickerService {
         return versions;
     }
 
-    private static List<String> getPurpurVersions() {
+    private List<String> getPurpurVersions() {
         String response = WebRequests.queryUrl("https://api.purpurmc.org/v2/purpur");
         List<String> versions = new ArrayList<>();
         try {
