@@ -1,5 +1,7 @@
 package com.daniel.utils.cache;
 
+import com.daniel.utils.logger.AwesomeLogger;
+
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -53,6 +55,10 @@ public class GenericCache<K, V> implements IGenericCache<K, V> {
     @Override
     public Optional<V> get(K key) {
         clean();
+        Optional<V> cacheValue = Optional.ofNullable(cacheMap.get(key)).map(CacheValue::getValue);
+        if (cacheValue.isPresent()) {
+            AwesomeLogger.info("Got items of " + key + " from cache");
+        }
         return Optional.ofNullable(cacheMap.get(key)).map(CacheValue::getValue);
     }
 
