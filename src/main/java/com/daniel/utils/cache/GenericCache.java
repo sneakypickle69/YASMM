@@ -66,7 +66,7 @@ public class GenericCache<K, V> implements IGenericCache<K, V> {
         return new CacheValue<V>() {
             @Override
             public V getValue() {
-                return null;
+                return value;
             }
 
             @Override
