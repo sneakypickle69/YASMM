@@ -13,14 +13,12 @@ import java.util.List;
 public class VersionPickerService {
     private final GenericCache<ServerSoftware, List<String>> cache = new GenericCache<>();
 
-        switch (software) {
-            case VANILLA -> versions = getVanillaVersions();
-            case FABRIC -> versions = getFabricVersions();
-            case PURPUR -> versions = getPurpurVersions();
-            default -> versions = Collections.emptyList();
-        }
-
-        return versions;
+    public List<String> getMcVersions(ServerSoftware software) {
+        return cache.get(software).orElseGet(() -> switch (software) {
+            case VANILLA -> getVanillaVersions();
+            case FABRIC -> getFabricVersions();
+            case PURPUR -> getPurpurVersions();
+        });
     }
 
     private List<String> getVanillaVersions() {
