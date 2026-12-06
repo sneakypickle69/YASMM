@@ -12,6 +12,7 @@ import java.util.List;
 public class VersionPicker extends Div {
     private ServerSoftware serverSoftware;
 	private ListBox<String> mcVersionPicker;
+    private final VersionPickerService service = new VersionPickerService();
 
     public VersionPicker(ServerSoftware serverSoftware) {
         this.serverSoftware = serverSoftware;
@@ -34,7 +35,7 @@ public class VersionPicker extends Div {
     }
 
     private ListBox<String> createListBoxComponent(String selectedVersion) {
-		List<String> versions = VersionPickerService.getMcVersions(serverSoftware);
+		List<String> versions = service.getMcVersions(serverSoftware);
 	    mcVersionPicker = new ListBox<>();
 
 		mcVersionPicker.setItems(versions);
