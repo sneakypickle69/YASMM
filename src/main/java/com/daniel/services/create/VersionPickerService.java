@@ -1,6 +1,7 @@
 package com.daniel.services.create;
 
 import com.daniel.components.create.ServerSoftware;
+import com.daniel.utils.cache.GenericCache;
 import com.daniel.utils.webrequests.WebRequests;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -10,9 +11,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class VersionPickerService {
-
-    public static List<String> getMcVersions(ServerSoftware software) {
-        List<String> versions;
+    private final GenericCache<ServerSoftware, List<String>> cache = new GenericCache<>();
 
         switch (software) {
             case VANILLA -> versions = getVanillaVersions();
@@ -47,6 +46,8 @@ public class VersionPickerService {
             throw new RuntimeException(e);
         }
 
+        cache.put(ServerSoftware.VANILLA, versions);
+
         return versions;
     }
 
@@ -67,6 +68,8 @@ public class VersionPickerService {
             throw new RuntimeException(e);
         }
 
+        cache.put(ServerSoftware.FABRIC, versions);
+
         return versions;
     }
 
@@ -84,6 +87,8 @@ public class VersionPickerService {
         }
 
         Collections.reverse(versions);
+
+        cache.put(ServerSoftware.PURPUR, versions);
 
         return versions;
     }
