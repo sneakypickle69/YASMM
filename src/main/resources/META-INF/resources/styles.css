@@ -1,6 +1,13 @@
 html {
     color-scheme: light dark;
     --aura-background-color-dark: #101014;
+    /*
+    --aura-accent-color-light: #222222;
+	--aura-accent-color-dark: #EEEEEE;
+
+	--aura-background-color-light: #F5F5F4;
+	--aura-background-color-dark: #18181B;
+    */
 }
 
 .app-logo {
