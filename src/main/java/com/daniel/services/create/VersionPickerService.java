@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class VersionPickerService {
+    //todo Set cache timeout to 1 day via parameters
     private final GenericCache<ServerSoftware, List<String>> cache = new GenericCache<>();
 
     public List<String> getMcVersions(ServerSoftware software) {
