@@ -10,6 +10,7 @@
     <properties>
         <java.version>25</java.version>
         <vaadin.version>25.3.7</vaadin.version>
+        <docker-java.version>3.7.1</docker-java.version>
     </properties>
     
     <parent>
@@ -32,11 +33,21 @@
     </dependencyManagement>
     
     <dependencies>
-        <!-- Source: https://mvnrepository.com/artifact/org.json/json -->
         <dependency>
             <groupId>org.json</groupId>
             <artifactId>json</artifactId>
             <version>20260814</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.github.docker-java</groupId>
+            <artifactId>docker-java</artifactId>
+            <version>${docker-java.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.docker-java</groupId>
+            <artifactId>docker-java-transport-httpclient5</artifactId>
+            <version>${docker-java.version}</version>
         </dependency>
 
         <dependency>
