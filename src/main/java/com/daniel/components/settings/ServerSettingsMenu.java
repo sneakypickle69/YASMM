@@ -1,5 +1,7 @@
 package com.daniel.components.settings;
 
+import com.daniel.models.MinecraftDifficulties;
+import com.daniel.models.MinecraftGamemodes;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -39,6 +41,8 @@ public class ServerSettingsMenu extends Dialog {
 		ComboBox<String> gamemode = new ComboBox<>("Gamemode", Arrays.asList("Survival", "Creative", "Adventure", "Spectator"));
 		gamemode.setValue("Survival");
 		layout.add(gamemode);
+		ComboBox<String> gamemodeBox = new ComboBox<>("Gamemode", MinecraftGamemodes.getAllGamemodes());
+		gamemodeBox.setValue(MinecraftGamemodes.SURVIVAL.getGamemodeName());
 
 		return layout;
 	}
