@@ -9,20 +9,20 @@ public enum MinecraftGamemodes {
     ADVENTURE(2, "Adventure"),
     SPECTATOR(3, "Spectator");
 
-    private int gamemodeValue;
-    private String gamemodeName;
+    private int value;
+    private String name;
 
-    MinecraftGamemodes(int gamemodeValue, String gamemodeName) {
-        this.gamemodeValue = gamemodeValue;
-        this.gamemodeName = gamemodeName;
+    MinecraftGamemodes(int value, String name) {
+        this.value = value;
+        this.name = name;
     }
 
     public int getValue() {
-        return gamemodeValue;
+        return value;
     }
 
     public String getName() {
-        return gamemodeName;
+        return name;
     }
 
     public static List<String> getAllGamemodes() {
