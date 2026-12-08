@@ -4,25 +4,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 public enum MinecraftDifficulties {
-    PEACEFUL("Peaceful"),
-    EASY("Easy"),
-    NORMAL("Normal"),
-    HARD("Hard");
+    PEACEFUL(0, "Peaceful"),
+    EASY(1, "Easy"),
+    NORMAL(2, "Normal"),
+    HARD(3, "Hard");
 
-    private final String difficulty;
+    private final String name;
+    private final int value;
 
-    MinecraftDifficulties(String difficulty) {
-        this.difficulty = difficulty;
+    MinecraftDifficulties(int value, String name) {
+        this.value = value;
+        this.name = name;
     }
 
-    public String getDifficultyName() {
-        return difficulty;
+    public int getValue() {
+        return value;
+    }
+
+    public String getName() {
+        return name;
     }
 
     public static List<String> getAllDifficulties() {
         List<String> difficulties = new ArrayList<>();
         for (MinecraftDifficulties difficulty : values()) {
-            difficulties.add(difficulty.getDifficultyName());
+            difficulties.add(difficulty.getName());
         }
         return difficulties;
     }
