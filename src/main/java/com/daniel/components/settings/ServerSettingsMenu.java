@@ -9,8 +9,7 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabSheet;
-
-import java.util.Arrays;
+import com.vaadin.flow.component.textfield.IntegerField;
 
 public class ServerSettingsMenu extends Dialog {
 	public ServerSettingsMenu() {
@@ -44,6 +43,17 @@ public class ServerSettingsMenu extends Dialog {
 		ComboBox<String> difficultyBox = new ComboBox<>("Difficulty", MinecraftDifficulties.getAllDifficulties());
 		difficultyBox.setValue(MinecraftDifficulties.NORMAL.getDifficultyName());
 
+		IntegerField renderDistanceField = new IntegerField("Render Distance");
+		renderDistanceField.setMin(3);
+		renderDistanceField.setMax(32);
+		renderDistanceField.setValue(10);
+
+		IntegerField simulationDistanceField = new IntegerField("Simulation Distance");
+		simulationDistanceField.setMin(3);
+		simulationDistanceField.setMax(32);
+		simulationDistanceField.setValue(10);
+
+		layout.add(gamemodeBox, difficultyBox, renderDistanceField, simulationDistanceField);
 		return layout;
 	}
 }
