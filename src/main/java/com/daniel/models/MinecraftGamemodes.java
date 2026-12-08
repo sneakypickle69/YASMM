@@ -4,26 +4,32 @@ import java.util.ArrayList;
 import java.util.List;
 
 public enum MinecraftGamemodes {
-    SURVIVAL("Survival"),
-    CREATIVE("Creative"),
-    ADVENTURE("Adventure"),
-    SPECTATOR("Spectator");
+    SURVIVAL(0, "Survival"),
+    CREATIVE(1, "Creative"),
+    ADVENTURE(2, "Adventure"),
+    SPECTATOR(3, "Spectator");
 
-    private String gamemode;
+    private int gamemodeValue;
+    private String gamemodeName;
 
-    MinecraftGamemodes(String gamemode) {
-        this.gamemode = gamemode;
+    MinecraftGamemodes(int gamemodeValue, String gamemodeName) {
+        this.gamemodeValue = gamemodeValue;
+        this.gamemodeName = gamemodeName;
     }
 
-    public String getGamemodeName() {
-        return gamemode;
+    public int getValue() {
+        return gamemodeValue;
+    }
+
+    public String getName() {
+        return gamemodeName;
     }
 
     public static List<String> getAllGamemodes() {
-        List<String> gamemodes = new ArrayList<>();
+        List<String> names = new ArrayList<>();
         for (MinecraftGamemodes gamemode : values()) {
-            gamemodes.add(gamemode.getGamemodeName());
+            names.add(gamemode.getName());
         }
-        return gamemodes;
+        return names;
     }
 }

@@ -42,7 +42,7 @@ public class ServerSettingsMenu extends Dialog {
 		VerticalLayout layout = new VerticalLayout();
 
 		ComboBox<String> gamemodeBox = new ComboBox<>("Gamemode", MinecraftGamemodes.getAllGamemodes());
-		gamemodeBox.setValue(MinecraftGamemodes.getGamemodeName(MinecraftGamemodes.SURVIVAL));
+		gamemodeBox.setValue(MinecraftGamemodes.SURVIVAL.getName());
 
 		ComboBox<String> difficultyBox = new ComboBox<>("Difficulty", MinecraftDifficulties.getAllDifficulties());
 		difficultyBox.setValue(MinecraftDifficulties.NORMAL.getDifficultyName());
