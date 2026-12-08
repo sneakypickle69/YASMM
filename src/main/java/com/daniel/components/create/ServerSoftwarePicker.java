@@ -25,7 +25,7 @@ public class ServerSoftwarePicker extends Div {
     }
 
     private Span createHeaderComponent() {
-        Span header = new Span("Server software");
+        Span header = new Span(getTranslation("components.create.server-software-picker"));
         header.addClassName("picker-header");
         return header;
     }

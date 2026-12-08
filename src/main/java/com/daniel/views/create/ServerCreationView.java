@@ -3,7 +3,9 @@ package com.daniel.views.create;
 import com.daniel.components.create.ServerSoftware;
 import com.daniel.components.create.ServerSoftwarePicker;
 import com.daniel.components.create.VersionPicker;
+import com.daniel.components.settings.ServerSettingsMenu;
 import com.daniel.utils.ports.PortUtils;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -15,7 +17,10 @@ import com.vaadin.flow.router.Route;
 @StyleSheet("views/server-creation-view.css")
 public class ServerCreationView extends VerticalLayout {
     public ServerCreationView() {
-        add(createServerNameTextField(), createPortTextField(), createPickerComponents());
+		ServerSettingsMenu settingsMenu = new ServerSettingsMenu();
+		Button button = new Button("Settings", _ -> settingsMenu.open());
+
+        add(createServerNameTextField(), createPortTextField(), createPickerComponents(), button);
     }
 
     private HorizontalLayout createPickerComponents() {
@@ -34,23 +39,23 @@ public class ServerCreationView extends VerticalLayout {
     }
 
     private TextField createServerNameTextField() {
-        TextField textField = new TextField("Server name:");
+        TextField textField = new TextField(getTranslation("views.create.server-name"));
 		String validRegex = "[a-zA-Z0-9][a-zA-Z0-9_.-]+";
 
 		textField.addClassName("server-name-text-field");
 		textField.setRequired(true);
 		textField.setPattern(validRegex);
-		textField.setPlaceholder("MyAwesomeServer");
+		textField.setPlaceholder(getTranslation("components.create.server-name.placeholder"));
 		textField.setValueChangeMode(ValueChangeMode.EAGER);
 		textField.addValueChangeListener(event -> {
 			if (event.getValue().contains(" ")) {
-				textField.setErrorMessage("Name cannot include space");
+				textField.setErrorMessage(getTranslation("components.create.validator.server-name.no-space"));
 			} else if (!event.getValue().substring(0, 1).matches("[a-zA-Z0-9]"))  {
-				textField.setErrorMessage("Name can't begin with a special character");
+				textField.setErrorMessage(getTranslation("components.create.validator.server-name.no-special-character"));
 			} else if (event.getValue().length() == 1) {
-				textField.setErrorMessage("Name must be at least two characters");
+				textField.setErrorMessage(getTranslation("components.create.validator.server-name.min-two-characters"));
 			} else {
-				textField.setErrorMessage("Name should only contain letters, numbers or . - _");
+				textField.setErrorMessage(getTranslation("components.create.validator.server-name.only-specific-characters"));
 			}
 		});
 
@@ -58,12 +63,12 @@ public class ServerCreationView extends VerticalLayout {
     }
 
 	private TextField createPortTextField() {
-		TextField textField = new TextField("Port:");
+		TextField textField = new TextField(getTranslation("views.create.port"));
 
 		textField.addClassName("port-text-field");
 		textField.setRequired(true);
 		textField.setValue(String.valueOf(PortUtils.findFreePort()));
-		textField.setTooltipText("It is not recommended to change this number, unless you know what you are doing.");
+		textField.setTooltipText(getTranslation("components.create.port.tooltip"));
 
 		return textField;
 	}

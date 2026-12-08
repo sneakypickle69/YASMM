@@ -29,14 +29,14 @@ public class VersionPicker extends Div {
     }
 
     private Span createHeaderComponent() {
-        Span header = new Span("Minecraft version");
+        Span header = new Span(getTranslation("components.create.version-picker"));
         header.addClassName("picker-header");
         return header;
     }
 
     private ListBox<String> createListBoxComponent(String selectedVersion) {
 		List<String> versions = service.getMcVersions(serverSoftware);
-        //todo Find out why this gets called multiple times and how to make cache persistent on page refresh
+        //todo Find out how to make cache persistent on page refresh
 	    mcVersionPicker = new ListBox<>();
 
 		mcVersionPicker.setItems(versions);
