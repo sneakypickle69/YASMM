@@ -47,11 +47,13 @@ public class ServerSettingsMenu extends Dialog {
 		renderDistanceField.setMin(3);
 		renderDistanceField.setMax(32);
 		renderDistanceField.setValue(10);
+		renderDistanceField.setStepButtonsVisible(true);
 
 		IntegerField simulationDistanceField = new IntegerField("Simulation Distance");
 		simulationDistanceField.setMin(3);
 		simulationDistanceField.setMax(32);
 		simulationDistanceField.setValue(10);
+		simulationDistanceField.setStepButtonsVisible(true);
 
 		layout.add(gamemodeBox, difficultyBox, renderDistanceField, simulationDistanceField);
 		return layout;
