@@ -24,14 +24,14 @@ public final class MainLayout extends AppLayout {
     }
 
     private Component createApplicationHeader() {
-        Avatar appLogo = new Avatar(getTranslation("app.title"));
+        Avatar appLogo = new Avatar("YASMM");
         appLogo.addClassName("app-logo");
         appLogo.addThemeVariants(AvatarVariant.AURA_FILLED, AvatarVariant.XSMALL);
 
-        Span appName = new Span(getTranslation("app.title"));
+        Span appName = new Span("YASMM");
         appName.addClassName("app-name");
 
-        Span appDescription = new Span(getTranslation("app.description"));
+        Span appDescription = new Span("Yet Another Server Manager for Minecraft");
         appDescription.addClassName("app-description");
 
         HorizontalLayout logoAndName = new HorizontalLayout(appLogo, appName);

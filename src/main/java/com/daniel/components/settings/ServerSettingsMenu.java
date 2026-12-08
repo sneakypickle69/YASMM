@@ -5,11 +5,12 @@ import com.daniel.models.MinecraftGamemodes;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabSheet;
-import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.component.textfield.NumberField;
 
 public class ServerSettingsMenu extends Dialog {
 	public ServerSettingsMenu() {
@@ -31,6 +32,9 @@ public class ServerSettingsMenu extends Dialog {
 		Tab world = new Tab("World");
 		tabSheet.add(world, createWorldTabContent());
 
+		Tab server = new Tab("Server");
+		tabSheet.add(server, createServerTabContent());
+
 		return tabSheet;
 	}
 
@@ -38,24 +42,39 @@ public class ServerSettingsMenu extends Dialog {
 		VerticalLayout layout = new VerticalLayout();
 
 		ComboBox<String> gamemodeBox = new ComboBox<>("Gamemode", MinecraftGamemodes.getAllGamemodes());
-		gamemodeBox.setValue(MinecraftGamemodes.SURVIVAL.getGamemodeName());
+		gamemodeBox.setValue(MinecraftGamemodes.getGamemodeName(MinecraftGamemodes.SURVIVAL));
 
 		ComboBox<String> difficultyBox = new ComboBox<>("Difficulty", MinecraftDifficulties.getAllDifficulties());
 		difficultyBox.setValue(MinecraftDifficulties.NORMAL.getDifficultyName());
 
-		IntegerField renderDistanceField = new IntegerField("Render Distance");
-		renderDistanceField.setMin(3);
-		renderDistanceField.setMax(32);
-		renderDistanceField.setValue(10);
-		renderDistanceField.setStepButtonsVisible(true);
-
-		IntegerField simulationDistanceField = new IntegerField("Simulation Distance");
-		simulationDistanceField.setMin(3);
-		simulationDistanceField.setMax(32);
-		simulationDistanceField.setValue(10);
-		simulationDistanceField.setStepButtonsVisible(true);
-
-		layout.add(gamemodeBox, difficultyBox, renderDistanceField, simulationDistanceField);
+		layout.add(
+				gamemodeBox,
+				difficultyBox,
+				createIntegerFieldComponent("Render Distance", 3, 32, 10),
+				createIntegerFieldComponent("Simulation Distance", 3, 32, 10)
+		);
 		return layout;
+	}
+
+	private VerticalLayout createServerTabContent() {
+		VerticalLayout layout = new VerticalLayout();
+
+		NumberField memoryPicker = createIntegerFieldComponent("Memory", 0.5, 64, 2);
+		memoryPicker.setStep(0.5);
+		Div memorySuffix = new Div("GB");
+		memoryPicker.setSuffixComponent(memorySuffix);
+
+		layout.add(memoryPicker);
+
+		return layout;
+	}
+
+	private NumberField createIntegerFieldComponent(String title, double min, double max, double value) {
+		NumberField numberField = new NumberField(title);
+		numberField.setMin(min);
+		numberField.setMax(max);
+		numberField.setValue(value);
+		numberField.setStepButtonsVisible(true);
+		return numberField;
 	}
 }

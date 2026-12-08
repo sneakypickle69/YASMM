@@ -29,7 +29,7 @@ public class VersionPicker extends Div {
     }
 
     private Span createHeaderComponent() {
-        Span header = new Span(getTranslation("components.create.version-picker"));
+        Span header = new Span("Minecraft Version:");
         header.addClassName("picker-header");
         return header;
     }

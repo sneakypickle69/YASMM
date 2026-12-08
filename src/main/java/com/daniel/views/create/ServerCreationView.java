@@ -39,23 +39,23 @@ public class ServerCreationView extends VerticalLayout {
     }
 
     private TextField createServerNameTextField() {
-        TextField textField = new TextField(getTranslation("views.create.server-name"));
+        TextField textField = new TextField("Server Name:");
 		String validRegex = "[a-zA-Z0-9][a-zA-Z0-9_.-]+";
 
 		textField.addClassName("server-name-text-field");
 		textField.setRequired(true);
 		textField.setPattern(validRegex);
-		textField.setPlaceholder(getTranslation("components.create.server-name.placeholder"));
+		textField.setPlaceholder("MyAwesomeServer");
 		textField.setValueChangeMode(ValueChangeMode.EAGER);
 		textField.addValueChangeListener(event -> {
 			if (event.getValue().contains(" ")) {
-				textField.setErrorMessage(getTranslation("components.create.validator.server-name.no-space"));
+				textField.setErrorMessage("Name cannot include space");
 			} else if (!event.getValue().substring(0, 1).matches("[a-zA-Z0-9]"))  {
-				textField.setErrorMessage(getTranslation("components.create.validator.server-name.no-special-character"));
+				textField.setErrorMessage("Name can't begin with a special character");
 			} else if (event.getValue().length() == 1) {
-				textField.setErrorMessage(getTranslation("components.create.validator.server-name.min-two-characters"));
+				textField.setErrorMessage("Name must be at least two characters");
 			} else {
-				textField.setErrorMessage(getTranslation("components.create.validator.server-name.only-specific-characters"));
+				textField.setErrorMessage("Name should only contain letters, numbers or . - _");
 			}
 		});
 
@@ -63,12 +63,12 @@ public class ServerCreationView extends VerticalLayout {
     }
 
 	private TextField createPortTextField() {
-		TextField textField = new TextField(getTranslation("views.create.port"));
+		TextField textField = new TextField("Port:");
 
 		textField.addClassName("port-text-field");
 		textField.setRequired(true);
 		textField.setValue(String.valueOf(PortUtils.findFreePort()));
-		textField.setTooltipText(getTranslation("components.create.port.tooltip"));
+		textField.setTooltipText("It is not recommended to change this number, unless you know what you are doing.");
 
 		return textField;
 	}
