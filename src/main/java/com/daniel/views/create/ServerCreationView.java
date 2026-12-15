@@ -60,6 +60,7 @@ public class ServerCreationView extends VerticalLayout {
 		portField.setRequired(true);
 		portField.setValue(String.valueOf(PortUtils.findFreePort()));
 		portField.setTooltipText("It is not recommended to change this number, unless you know what you are doing.");
+		portField.setPattern("\\d+");
 	}
 
 	private Button createCreateButton() {
