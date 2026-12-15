@@ -2,7 +2,6 @@ package com.daniel.views.create;
 
 import com.daniel.components.settings.ServerSettingsMenu;
 import com.daniel.utils.ports.PortUtils;
-import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
@@ -12,11 +11,12 @@ import com.vaadin.flow.router.Route;
 @Route("create")
 @StyleSheet("views/server-creation-view.css")
 public class ServerCreationView extends VerticalLayout {
-    public ServerCreationView() {
-		ServerSettingsMenu settingsMenu = new ServerSettingsMenu();
-		Button button = new Button("Settings", _ -> settingsMenu.open());
+	ServerSettingsMenu settingsMenu;
 
-        add(createServerNameTextField(), createPortTextField(), createPickerComponents(), button);
+    public ServerCreationView() {
+		settingsMenu = new ServerSettingsMenu();
+
+        add(createServerNameTextField(), createPortTextField(), settingsMenu);
     }
 
     private TextField createServerNameTextField() {
