@@ -1,6 +1,7 @@
 package com.daniel.utils.cache;
 
 import com.daniel.utils.logger.AwesomeLogger;
+import com.vaadin.flow.server.VaadinSession;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -53,13 +54,25 @@ public class GenericCache<K, V> implements IGenericCache<K, V> {
     }
 
     @Override
+    @SuppressWarnings({"unchecked", "OptionalAssignedToNull"})
     public Optional<V> get(K key) {
         clean();
-        Optional<V> cacheValue = Optional.ofNullable(cacheMap.get(key)).map(CacheValue::getValue);
+        VaadinSession session = VaadinSession.getCurrent();
+        Optional<V> cacheValue = (Optional<V>) session.getAttribute(String.valueOf(key));
+
+        if (cacheValue == null) {
+            cacheValue = Optional.empty();
+        }
+
+        if (cacheValue.isEmpty()) {
+            cacheValue = Optional.ofNullable(cacheMap.get(key)).map(CacheValue::getValue);
+            session.setAttribute(String.valueOf(key), cacheValue);
+        }
+
         if (cacheValue.isPresent()) {
             AwesomeLogger.info("Got items of " + key + " from cache");
         }
-        return Optional.ofNullable(cacheMap.get(key)).map(CacheValue::getValue);
+        return cacheValue;
     }
 
     @Override
