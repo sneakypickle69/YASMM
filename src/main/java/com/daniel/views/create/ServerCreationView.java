@@ -2,7 +2,9 @@ package com.daniel.views.create;
 
 import com.daniel.components.settings.ServerSettingsMenu;
 import com.daniel.utils.ports.PortUtils;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dependency.StyleSheet;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
@@ -16,7 +18,7 @@ public class ServerCreationView extends VerticalLayout {
     public ServerCreationView() {
 		initServerSettingsMenu();
 
-        add(createServerNameTextField(), createPortTextField(), settingsMenu);
+        add(createServerNameTextField(), createPortTextField(), settingsMenu, createCreateButton());
     }
 
 	private void initServerSettingsMenu() {
@@ -58,4 +60,14 @@ public class ServerCreationView extends VerticalLayout {
 
 		return textField;
 	}
+
+	private Button createCreateButton() {
+		Button button = new Button("Create", VaadinIcon.PLUS.create(), _ -> createServer());
+
+		button.addClassName("create-button");
+
+		return button;
+	}
+
+	private void createServer() {}
 }
