@@ -1,7 +1,9 @@
 package com.daniel.views.create;
 
 import com.daniel.components.settings.ServerSettingsMenu;
+import com.daniel.utils.docker.AwesomeDockerClient;
 import com.daniel.utils.ports.PortUtils;
+import com.github.dockerjava.api.DockerClient;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -16,11 +18,13 @@ public class ServerCreationView extends VerticalLayout {
 	TextField serverNameField;
 	TextField portField;
 	ServerSettingsMenu settingsMenu;
+	DockerClient dockerClient;
 
     public ServerCreationView() {
 		initServerNameTextField();
 		initPortTextField();
 		initServerSettingsMenu();
+		dockerClient = AwesomeDockerClient.buildDockerClient();
 
         add(serverNameField, portField, settingsMenu, createCreateButton());
     }
