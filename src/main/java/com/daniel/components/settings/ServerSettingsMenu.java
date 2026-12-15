@@ -102,6 +102,9 @@ public class ServerSettingsMenu extends TabSheet {
 		memoryPicker.setStep(0.5);
 		Div memorySuffix = new Div("GB");
 		memoryPicker.setSuffixComponent(memorySuffix);
+		settings.put("MEMORY", String.valueOf(memoryPicker.getValue() * 1024));
+
+		memoryPicker.addValueChangeListener(event -> settings.put("MEMORY", String.valueOf(event.getValue() * 1024)));
 
 		layout.add(memoryPicker);
 
