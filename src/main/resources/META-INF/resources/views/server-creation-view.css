@@ -11,3 +11,12 @@
 	width: 15rem;
 	font-size: 1rem;
 }
+
+.server-settings-menu {
+	min-width: 25rem;
+}
+
+.server-settings-menu vaadin-combo-box::part(input-field), .server-settings-menu vaadin-number-field::part(input-field) {
+	width: 20rem;
+	font-size: 0.9rem;
+}
