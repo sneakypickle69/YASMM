@@ -67,10 +67,24 @@ public class ServerSettingsMenu extends TabSheet {
 		VerticalLayout layout = new VerticalLayout();
 
 		ComboBox<String> gamemodeBox = new ComboBox<>("Gamemode", MinecraftGamemodes.getAllGamemodes());
-		gamemodeBox.setValue(MinecraftGamemodes.SURVIVAL.getName());
+		MinecraftGamemodes defaultGamemode = MinecraftGamemodes.SURVIVAL;
+		gamemodeBox.setValue(defaultGamemode.getName());
+		settings.put("MODE", String.valueOf(defaultGamemode.getValue()));
+		gamemodeBox.addValueChangeListener(event ->
+                settings.put("MODE",
+                        String.valueOf(MinecraftGamemodes.valueOf(event.getValue().toUpperCase()).getValue())
+                )
+        );
 
 		ComboBox<String> difficultyBox = new ComboBox<>("Difficulty", MinecraftDifficulties.getAllDifficulties());
-		difficultyBox.setValue(MinecraftDifficulties.NORMAL.getName());
+		MinecraftDifficulties defaultDifficulty = MinecraftDifficulties.NORMAL;
+		difficultyBox.setValue(defaultDifficulty.getName());
+		settings.put("DIFFICULTY", String.valueOf(defaultDifficulty.getValue()));
+		difficultyBox.addValueChangeListener(event ->
+                settings.put("DIFFICULTY",
+                        String.valueOf(MinecraftDifficulties.valueOf(event.getValue().toUpperCase()).getValue())
+                )
+		);
 
 		layout.add(
 				gamemodeBox,
