@@ -75,5 +75,9 @@ public class ServerCreationView extends VerticalLayout {
 		return button;
 	}
 
-	private void createServer() {}
+	private void createServer() throws InterruptedException {
+		String image = "itzg/minecraft-server:latest";
+
+		AwesomeDockerClient.runContainer(dockerClient, image,);
+	}
 }
