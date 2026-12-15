@@ -13,8 +13,14 @@ import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.NumberField;
 
+import java.util.HashMap;
+
 public class ServerSettingsMenu extends TabSheet {
+	private final HashMap<String, String> settings;
+
 	public ServerSettingsMenu() {
+		settings = new HashMap<>();
+
 		Tab general = new Tab("General");
 		add(general, createGeneralTabContent());
 
@@ -39,13 +45,22 @@ public class ServerSettingsMenu extends TabSheet {
 		ServerSoftwarePicker serverSoftwarePicker = new ServerSoftwarePicker(defaultSoftware);
 		VersionPicker versionPicker = new VersionPicker(defaultSoftware);
 
+		settings.put("TYPE", String.valueOf(serverSoftwarePicker.getValue()));
+		settings.put("VERSION", versionPicker.getValue());
+
 		addSoftwarePickerListener(serverSoftwarePicker, versionPicker);
 
 		return new HorizontalLayout(serverSoftwarePicker, versionPicker);
 	}
 
 	private void addSoftwarePickerListener(ServerSoftwarePicker softwarePicker, VersionPicker versionPicker) {
-		softwarePicker.addClickListener(_ -> versionPicker.updateServerSoftware(softwarePicker.getSelectedSoftware(), versionPicker.getValue()));
+		softwarePicker.addClickListener(_ -> {
+			versionPicker.updateServerSoftware(softwarePicker.getSelectedSoftware(), versionPicker.getValue());
+			settings.put("TYPE", String.valueOf(softwarePicker.getValue()));
+			settings.put("VERSION", versionPicker.getValue());
+		});
+
+		versionPicker.addClickListener(_ -> settings.put("VERSION", versionPicker.getValue()));
 	}
 
 	private VerticalLayout createWorldTabContent() {
