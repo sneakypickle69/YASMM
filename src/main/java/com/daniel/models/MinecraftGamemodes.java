@@ -9,8 +9,8 @@ public enum MinecraftGamemodes {
     ADVENTURE(2, "Adventure"),
     SPECTATOR(3, "Spectator");
 
-    private int value;
-    private String name;
+    private final int value;
+    private final String name;
 
     MinecraftGamemodes(int value, String name) {
         this.value = value;
