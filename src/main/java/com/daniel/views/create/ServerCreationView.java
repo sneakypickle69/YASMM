@@ -13,12 +13,16 @@ import com.vaadin.flow.router.Route;
 @Route("create")
 @StyleSheet("views/server-creation-view.css")
 public class ServerCreationView extends VerticalLayout {
+	TextField serverNameField;
+	TextField portField;
 	ServerSettingsMenu settingsMenu;
 
     public ServerCreationView() {
+		initServerNameTextField();
+		initPortTextField();
 		initServerSettingsMenu();
 
-        add(createServerNameTextField(), createPortTextField(), settingsMenu, createCreateButton());
+        add(serverNameField, portField, settingsMenu, createCreateButton());
     }
 
 	private void initServerSettingsMenu() {
@@ -26,39 +30,36 @@ public class ServerCreationView extends VerticalLayout {
 		settingsMenu.addClassName("server-settings-menu");
 	}
 
-    private TextField createServerNameTextField() {
-        TextField textField = new TextField("Server Name:");
+    private void initServerNameTextField() {
+		serverNameField = new TextField("Server Name:");
+
 		String validRegex = "[a-zA-Z0-9][a-zA-Z0-9_.-]+";
 
-		textField.addClassName("server-name-text-field");
-		textField.setRequired(true);
-		textField.setPattern(validRegex);
-		textField.setPlaceholder("MyAwesomeServer");
-		textField.setValueChangeMode(ValueChangeMode.EAGER);
-		textField.addValueChangeListener(event -> {
+		serverNameField.addClassName("server-name-text-field");
+		serverNameField.setRequired(true);
+		serverNameField.setPattern(validRegex);
+		serverNameField.setPlaceholder("MyAwesomeServer");
+		serverNameField.setValueChangeMode(ValueChangeMode.EAGER);
+		serverNameField.addValueChangeListener(event -> {
 			if (event.getValue().contains(" ")) {
-				textField.setErrorMessage("Name cannot include space");
+				serverNameField.setErrorMessage("Name cannot include space");
 			} else if (!event.getValue().substring(0, 1).matches("[a-zA-Z0-9]"))  {
-				textField.setErrorMessage("Name can't begin with a special character");
+				serverNameField.setErrorMessage("Name can't begin with a special character");
 			} else if (event.getValue().length() == 1) {
-				textField.setErrorMessage("Name must be at least two characters");
+				serverNameField.setErrorMessage("Name must be at least two characters");
 			} else {
-				textField.setErrorMessage("Name should only contain letters, numbers or . - _");
+				serverNameField.setErrorMessage("Name should only contain letters, numbers or . - _");
 			}
 		});
+	}
 
-		return textField;
-    }
+	private void initPortTextField() {
+		portField = new TextField("Port:");
 
-	private TextField createPortTextField() {
-		TextField textField = new TextField("Port:");
-
-		textField.addClassName("port-text-field");
-		textField.setRequired(true);
-		textField.setValue(String.valueOf(PortUtils.findFreePort()));
-		textField.setTooltipText("It is not recommended to change this number, unless you know what you are doing.");
-
-		return textField;
+		portField.addClassName("port-text-field");
+		portField.setRequired(true);
+		portField.setValue(String.valueOf(PortUtils.findFreePort()));
+		portField.setTooltipText("It is not recommended to change this number, unless you know what you are doing.");
 	}
 
 	private Button createCreateButton() {
