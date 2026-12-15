@@ -1,9 +1,13 @@
 package com.daniel.components.settings;
 
+import com.daniel.components.create.ServerSoftware;
+import com.daniel.components.create.ServerSoftwarePicker;
+import com.daniel.components.create.VersionPicker;
 import com.daniel.models.MinecraftDifficulties;
 import com.daniel.models.MinecraftGamemodes;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabSheet;
@@ -11,11 +15,37 @@ import com.vaadin.flow.component.textfield.NumberField;
 
 public class ServerSettingsMenu extends TabSheet {
 	public ServerSettingsMenu() {
+		Tab general = new Tab("General");
+		add(general, createGeneralTabContent());
+
 		Tab world = new Tab("World");
 		add(world, createWorldTabContent());
 
 		Tab server = new Tab("Server");
 		add(server, createServerTabContent());
+	}
+
+	private VerticalLayout createGeneralTabContent() {
+		VerticalLayout layout = new VerticalLayout();
+
+		layout.add(createPickerComponents());
+
+		return layout;
+	}
+
+	private HorizontalLayout createPickerComponents() {
+		ServerSoftware defaultSoftware = ServerSoftware.VANILLA;
+
+		ServerSoftwarePicker serverSoftwarePicker = new ServerSoftwarePicker(defaultSoftware);
+		VersionPicker versionPicker = new VersionPicker(defaultSoftware);
+
+		addSoftwarePickerListener(serverSoftwarePicker, versionPicker);
+
+		return new HorizontalLayout(serverSoftwarePicker, versionPicker);
+	}
+
+	private void addSoftwarePickerListener(ServerSoftwarePicker softwarePicker, VersionPicker versionPicker) {
+		softwarePicker.addClickListener(_ -> versionPicker.updateServerSoftware(softwarePicker.getSelectedSoftware(), versionPicker.getValue()));
 	}
 
 	private VerticalLayout createWorldTabContent() {
