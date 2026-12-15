@@ -14,10 +14,15 @@ public class ServerCreationView extends VerticalLayout {
 	ServerSettingsMenu settingsMenu;
 
     public ServerCreationView() {
-		settingsMenu = new ServerSettingsMenu();
+		initServerSettingsMenu();
 
         add(createServerNameTextField(), createPortTextField(), settingsMenu);
     }
+
+	private void initServerSettingsMenu() {
+		settingsMenu = new ServerSettingsMenu();
+		settingsMenu.addClassName("server-settings-menu");
+	}
 
     private TextField createServerNameTextField() {
         TextField textField = new TextField("Server Name:");
