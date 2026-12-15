@@ -28,6 +28,7 @@ public class GenericCache<K, V> implements IGenericCache<K, V> {
     @Override
     public void clean() {
         for (K key : getExpiredKeys()) {
+            AwesomeLogger.info("Removing expired cache entry of %s".formatted(key));
             remove(key);
         }
     }
@@ -46,6 +47,7 @@ public class GenericCache<K, V> implements IGenericCache<K, V> {
     @Override
     public void clear() {
         cacheMap = new HashMap<>();
+        AwesomeLogger.info("Cleared cache");
     }
 
     @Override
@@ -70,7 +72,7 @@ public class GenericCache<K, V> implements IGenericCache<K, V> {
         }
 
         if (cacheValue.isPresent()) {
-            AwesomeLogger.info("Got items of " + key + " from cache");
+            AwesomeLogger.info("Got items of %s from cache".formatted(key));
         }
         return cacheValue;
     }
@@ -78,6 +80,7 @@ public class GenericCache<K, V> implements IGenericCache<K, V> {
     @Override
     public void put(K key, V value) {
         cacheMap.put(key, createCacheValue(value));
+        AwesomeLogger.info("Put value of %s in cache".formatted(key));
     }
 
     private CacheValue<V> createCacheValue(V value) {
@@ -98,6 +101,7 @@ public class GenericCache<K, V> implements IGenericCache<K, V> {
     @Override
     public void remove(K key) {
         cacheMap.remove(key);
+        AwesomeLogger.info("Removed %s from cache.".formatted(key));
     }
 
     private interface CacheValue<V> {
