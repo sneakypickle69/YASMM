@@ -88,11 +88,21 @@ public class ServerSettingsMenu extends TabSheet {
                 )
 		);
 
+		NumberField renderDistanceField = createIntegerFieldComponent("Render Distance", 3, 32, 10);
+		settings.put("VIEW_DISTANCE", String.valueOf((int) Math.round(renderDistanceField.getValue())));
+		renderDistanceField.addValueChangeListener(event ->
+				settings.put("VIEW_DISTANCE", String.valueOf((int) Math.round(event.getValue()))));
+
+		NumberField simulationDistanceField = createIntegerFieldComponent("Simulation Distance", 3, 32, 10);
+		settings.put("SIMULATION_DISTANCE", String.valueOf((int) Math.round(simulationDistanceField.getValue())));
+		simulationDistanceField.addValueChangeListener(event ->
+				settings.put("SIMULATION_DISTANCE", String.valueOf((int) Math.round(event.getValue()))));
+
 		layout.add(
 				gamemodeBox,
 				difficultyBox,
-				createIntegerFieldComponent("Render Distance", 3, 32, 10),
-				createIntegerFieldComponent("Simulation Distance", 3, 32, 10)
+				renderDistanceField,
+				simulationDistanceField
 		);
 		return layout;
 	}
