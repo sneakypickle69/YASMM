@@ -42,4 +42,8 @@ public class AwesomeDockerClient {
 
         return containerResponse.getId();
     }
+
+    public static void runContainer(DockerClient client, String containerId) {
+        client.startContainerCmd(containerId).exec();
+    }
 }
