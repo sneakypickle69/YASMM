@@ -21,6 +21,7 @@ public class ServerSettingsMenu extends TabSheet {
 
 	public ServerSettingsMenu() {
 		settings = new HashMap<>();
+		settings.put("EULA", "TRUE");
 
 		Tab general = new Tab("General");
 		add(general, createGeneralTabContent());
