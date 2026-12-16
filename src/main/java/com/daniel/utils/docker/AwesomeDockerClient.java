@@ -5,6 +5,8 @@ import com.github.dockerjava.api.command.CreateContainerResponse;
 import com.github.dockerjava.api.command.PullImageResultCallback;
 import com.github.dockerjava.api.model.ExposedPort;
 import com.github.dockerjava.api.model.HostConfig;
+import com.github.dockerjava.api.model.PortBinding;
+import com.github.dockerjava.api.model.Ports;
 import com.github.dockerjava.core.DefaultDockerClientConfig;
 import com.github.dockerjava.core.DockerClientConfig;
 import com.github.dockerjava.core.DockerClientImpl;
@@ -25,17 +27,17 @@ public class AwesomeDockerClient {
         return DockerClientImpl.getInstance(config, dockerHttpClient);
     }
 
-    public static String runContainer(DockerClient client, String image, String name, int port, long memory, List<String> envVars) throws InterruptedException {
+    public static String createContainer(DockerClient client, String image, String name, int hostPort, int port, List<String> envVars) throws InterruptedException {
         client.pullImageCmd(image)
                 .exec(new PullImageResultCallback())
                 .awaitCompletion();
 
         CreateContainerResponse containerResponse = client.createContainerCmd(image)
                 .withName(name)
-                .withExposedPorts(ExposedPort.tcp(port))
-                .withEnv(envVars)
+                .withExposedPorts(ExposedPort.tcp(hostPort))
                 .withHostConfig(new HostConfig()
-                        .withMemory(memory * 1024 * 1024))
+                        .withPortBindings(new PortBinding(Ports.Binding.bindPort(port), ExposedPort.tcp(hostPort))))
+                .withEnv(envVars)
                 .exec();
 
         return containerResponse.getId();
