@@ -14,6 +14,7 @@ import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.NumberField;
 
 import java.util.HashMap;
+import java.util.List;
 
 public class ServerSettingsMenu extends TabSheet {
 	private final HashMap<String, String> settings;
@@ -118,5 +119,11 @@ public class ServerSettingsMenu extends TabSheet {
 		numberField.setValue(value);
 		numberField.setStepButtonsVisible(true);
 		return numberField;
+	}
+
+	public List<String> getEnvironmentVariables() {
+		return settings.entrySet().stream()
+				.map(e -> e.getKey() + "=" + e.getValue())
+				.toList();
 	}
 }
