@@ -8,7 +8,6 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.value.ValueChangeMode;
@@ -20,7 +19,6 @@ import java.io.Serializable;
 @StyleSheet("views/server-creation-view.css")
 public class ServerCreationView extends VerticalLayout {
 	TextField serverNameField;
-	IntegerField portField;
 	ServerSettingsMenu settingsMenu;
 	Button createButton;
 	DockerClient dockerClient;
@@ -28,13 +26,12 @@ public class ServerCreationView extends VerticalLayout {
 
     public ServerCreationView() {
 		initServerNameTextField();
-		initPortTextField();
 		initServerSettingsMenu();
 		initCreateButton();
 		initBinder();
 		dockerClient = AwesomeDockerClient.buildDockerClient();
 
-        add(serverNameField, portField, settingsMenu, createButton);
+        add(serverNameField, settingsMenu, createButton);
     }
 
 	private void initServerSettingsMenu() {
@@ -48,14 +45,6 @@ public class ServerCreationView extends VerticalLayout {
 		serverNameField.addClassName("server-name-text-field");
 		serverNameField.setPlaceholder("MyAwesomeServer");
 		serverNameField.setValueChangeMode(ValueChangeMode.EAGER);
-	}
-
-	private void initPortTextField() {
-		portField = new IntegerField("Port:");
-
-		portField.addClassName("port-text-field");
-		portField.setTooltipText("It is not recommended to change this number, unless you know what you are doing.");
-		portField.setValueChangeMode(ValueChangeMode.EAGER);
 	}
 
 	private void initCreateButton() {
@@ -73,7 +62,7 @@ public class ServerCreationView extends VerticalLayout {
 						"Name should only contain letters, numbers or . - _")
 				.bind(details -> details.name, (details, name) -> details.name = name);
 
-		binder.forField(portField)
+		binder.forField(settingsMenu.getPortField())
 				.asRequired("Port is required")
 				.withValidator(port -> port >= 1 && port <= 65535, "Port must be between 1 and 65535")
 				.bind(details -> details.port, (details, port) -> details.port = port);

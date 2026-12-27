@@ -11,13 +11,16 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabSheet;
+import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.NumberField;
+import com.vaadin.flow.data.value.ValueChangeMode;
 
 import java.util.HashMap;
 import java.util.List;
 
 public class ServerSettingsMenu extends TabSheet {
 	private final HashMap<String, String> settings;
+	private IntegerField portField;
 
 	public ServerSettingsMenu() {
 		settings = new HashMap<>();
@@ -111,7 +114,18 @@ public class ServerSettingsMenu extends TabSheet {
 	private VerticalLayout createDockerTabContent() {
 		VerticalLayout layout = new VerticalLayout();
 
+		portField = createPortField();
+		layout.add(portField);
+
 		return layout;
+	}
+
+	private IntegerField createPortField() {
+		IntegerField field = new IntegerField("Port:");
+		field.addClassName("port-text-field");
+		field.setTooltipText("It is not recommended to change this number, unless you know what you are doing.");
+		field.setValueChangeMode(ValueChangeMode.EAGER);
+		return field;
 	}
 
 	private NumberField createMemoryField() {
@@ -137,6 +151,10 @@ public class ServerSettingsMenu extends TabSheet {
 	}
 
 
+
+	public IntegerField getPortField() {
+		return portField;
+	}
 
 	public List<String> getEnvironmentVariables() {
 		return settings.entrySet().stream()
