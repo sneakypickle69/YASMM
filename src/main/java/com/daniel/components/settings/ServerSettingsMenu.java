@@ -5,6 +5,7 @@ import com.daniel.components.create.ServerSoftwarePicker;
 import com.daniel.components.create.VersionPicker;
 import com.daniel.models.MinecraftDifficulties;
 import com.daniel.models.MinecraftGamemodes;
+import com.daniel.utils.paths.PathUtils;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -13,6 +14,7 @@ import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.NumberField;
+import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 
 import java.util.HashMap;
@@ -21,6 +23,7 @@ import java.util.List;
 public class ServerSettingsMenu extends TabSheet {
 	private final HashMap<String, String> settings;
 	private IntegerField portField;
+	private TextField dataPathField;
 
 	public ServerSettingsMenu() {
 		settings = new HashMap<>();
@@ -115,7 +118,8 @@ public class ServerSettingsMenu extends TabSheet {
 		VerticalLayout layout = new VerticalLayout();
 
 		portField = createPortField();
-		layout.add(portField);
+		dataPathField = createDataPathField();
+		layout.add(portField, dataPathField);
 
 		return layout;
 	}
@@ -124,6 +128,15 @@ public class ServerSettingsMenu extends TabSheet {
 		IntegerField field = new IntegerField("Port:");
 		field.addClassName("port-text-field");
 		field.setTooltipText("It is not recommended to change this number, unless you know what you are doing.");
+		field.setValueChangeMode(ValueChangeMode.EAGER);
+		return field;
+	}
+
+	private TextField createDataPathField() {
+		TextField field = new TextField("Server Data Path:");
+		field.addClassName("data-path-text-field");
+		field.setPlaceholder(PathUtils.getDefaultDataPath());
+		field.setTooltipText("A folder named after the server is created inside this folder. Leave empty to use the default folder.");
 		field.setValueChangeMode(ValueChangeMode.EAGER);
 		return field;
 	}
@@ -154,6 +167,10 @@ public class ServerSettingsMenu extends TabSheet {
 
 	public IntegerField getPortField() {
 		return portField;
+	}
+
+	public TextField getDataPathField() {
+		return dataPathField;
 	}
 
 	public List<String> getEnvironmentVariables() {
