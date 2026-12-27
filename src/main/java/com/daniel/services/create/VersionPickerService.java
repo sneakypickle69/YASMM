@@ -11,7 +11,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class VersionPickerService {
-    private final GenericCache<ServerSoftware, List<String>> cache = new GenericCache<>(1440L);
+    private static final GenericCache<ServerSoftware, List<String>> cache = new GenericCache<>(1440L);
 
     public List<String> getMcVersions(ServerSoftware software) {
         return cache.get(software).orElseGet(() -> switch (software) {
@@ -28,7 +28,7 @@ public class VersionPickerService {
         try {
             JSONObject jsonObject = new JSONObject(response);
             JSONArray jsonArray = jsonObject.getJSONArray("versions");
-            for (int i = 0; i < jsonArray.length() - 1; i++) {
+            for (int i = 0; i < jsonArray.length(); i++) {
                 JSONObject currentJsonObject = jsonArray.getJSONObject(i);
 
                 String currentVersion = currentJsonObject.getString("id");
@@ -55,7 +55,7 @@ public class VersionPickerService {
 
         try {
             JSONArray jsonArray = new JSONArray(response);
-            for (int i = 0; i < jsonArray.length() - 1; i++) {
+            for (int i = 0; i < jsonArray.length(); i++) {
                 JSONObject currentJsonObject = jsonArray.getJSONObject(i);
 
                 if (currentJsonObject.getBoolean("stable")) {
@@ -77,7 +77,7 @@ public class VersionPickerService {
         try {
             JSONObject jsonObject = new JSONObject(response);
             JSONArray jsonArray = jsonObject.getJSONArray("versions");
-            for (int i = 0; i < jsonArray.length() - 1; i++) {
+            for (int i = 0; i < jsonArray.length(); i++) {
                 versions.add(jsonArray.getString(i));
             }
         } catch (Exception e) {
