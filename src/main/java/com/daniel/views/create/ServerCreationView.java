@@ -2,18 +2,24 @@ package com.daniel.views.create;
 
 import com.daniel.components.settings.ServerSettingsMenu;
 import com.daniel.utils.docker.AwesomeDockerClient;
+import com.daniel.utils.paths.PathUtils;
 import com.daniel.utils.ports.PortUtils;
 import com.github.dockerjava.api.DockerClient;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.Route;
 
+import java.io.IOException;
 import java.io.Serializable;
+import java.nio.file.AccessDeniedException;
+import java.nio.file.Path;
 
 @Route("create")
 @StyleSheet("views/server-creation-view.css")
@@ -90,6 +96,20 @@ public class ServerCreationView extends VerticalLayout {
 		} catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
+	}
+
+	private boolean createDataFolder(String path) {
+		try {
+			PathUtils.createFolder(path);
+			return true;
+		} catch (AccessDeniedException e) {
+			Notification.show("No permission to create " + path + ". Create it yourself or choose another folder.", 10000, Notification.Position.BOTTOM_START)
+					.addThemeVariants(NotificationVariant.ERROR);
+		} catch (IOException e) {
+			Notification.show("Could not create " + path + ". Choose another folder.", 10000, Notification.Position.BOTTOM_START)
+					.addThemeVariants(NotificationVariant.ERROR);
+		}
+		return false;
 	}
 
 	private static class ServerDetails implements Serializable {
