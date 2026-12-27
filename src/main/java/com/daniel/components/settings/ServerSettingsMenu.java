@@ -28,15 +28,13 @@ public class ServerSettingsMenu extends TabSheet {
 
 		Tab world = new Tab("World");
 		add(world, createWorldTabContent());
-
-		Tab server = new Tab("Server");
-		add(server, createServerTabContent());
 	}
 
 	private VerticalLayout createGeneralTabContent() {
 		VerticalLayout layout = new VerticalLayout();
 
 		layout.add(createPickerComponents());
+		layout.add(createMemoryField());
 
 		return layout;
 	}
@@ -107,9 +105,7 @@ public class ServerSettingsMenu extends TabSheet {
 		return layout;
 	}
 
-	private VerticalLayout createServerTabContent() {
-		VerticalLayout layout = new VerticalLayout();
-
+	private NumberField createMemoryField() {
 		NumberField memoryPicker = createIntegerFieldComponent("Memory", 0.5, 64, 2);
 		memoryPicker.setStep(0.5);
 		Div memorySuffix = new Div("GB");
@@ -119,9 +115,7 @@ public class ServerSettingsMenu extends TabSheet {
 		memoryPicker.addValueChangeListener(event ->
 				settings.put("MEMORY", (int) Math.round(event.getValue() * 1024) + "M"));
 
-		layout.add(memoryPicker);
-
-		return layout;
+		return memoryPicker;
 	}
 
 	private NumberField createIntegerFieldComponent(String title, double min, double max, double value) {
