@@ -5,6 +5,7 @@ import com.daniel.utils.docker.AwesomeDockerClient;
 import com.daniel.utils.paths.PathUtils;
 import com.daniel.utils.ports.PortUtils;
 import com.github.dockerjava.api.DockerClient;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -20,6 +21,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.Path;
+import java.util.concurrent.CompletableFuture;
 
 @Route("create")
 @StyleSheet("views/server-creation-view.css")
@@ -97,18 +99,33 @@ public class ServerCreationView extends VerticalLayout {
 			return;
 		}
 
-		try {
-			String containerId = AwesomeDockerClient.createContainer(dockerClient,
-					"itzg/minecraft-server:latest",
-					details.name,
-					25565,
-					details.port,
-					serverDataPath,
-					settingsMenu.getEnvironmentVariables()
-			);
-		} catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+		UI ui = UI.getCurrent();
+		String name = details.name;
+
+		Notification.show("Creating server...");
+
+		CompletableFuture.supplyAsync(() -> {
+			try {
+				return AwesomeDockerClient.createContainer(dockerClient,
+						"itzg/minecraft-server:latest",
+						name,
+						25565,
+						details.port,
+						serverDataPath,
+						settingsMenu.getEnvironmentVariables()
+				);
+			} catch (InterruptedException e) {
+				throw new RuntimeException(e);
+			}
+		}).whenComplete((_, error) -> ui.access(() -> {
+			if (error != null) {
+				Notification.show("Could not create " + name + ": " + error.getMessage(), 10000, Notification.Position.BOTTOM_START)
+						.addThemeVariants(NotificationVariant.ERROR);
+			} else {
+				Notification.show("Created " + name, 10000, Notification.Position.BOTTOM_START)
+						.addThemeVariants(NotificationVariant.SUCCESS);
+			}
+		}));
 	}
 
 	private boolean createDataFolder(String path) {
