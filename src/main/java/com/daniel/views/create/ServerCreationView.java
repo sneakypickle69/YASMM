@@ -1,6 +1,8 @@
 package com.daniel.views.create;
 
 import com.daniel.components.settings.ServerSettingsMenu;
+import com.daniel.models.Server;
+import com.daniel.services.server.ServerService;
 import com.daniel.utils.docker.AwesomeDockerClient;
 import com.daniel.utils.paths.PathUtils;
 import com.daniel.utils.ports.PortUtils;
@@ -21,6 +23,8 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 @Route("create")
@@ -31,8 +35,10 @@ public class ServerCreationView extends VerticalLayout {
 	Button createButton;
 	DockerClient dockerClient;
 	private final Binder<ServerDetails> binder = new Binder<>();
+	private final ServerService serverService;
 
-    public ServerCreationView() {
+    public ServerCreationView(ServerService serverService) {
+		this.serverService = serverService;
 		initServerNameTextField();
 		initServerSettingsMenu();
 		initCreateButton();
@@ -101,31 +107,50 @@ public class ServerCreationView extends VerticalLayout {
 
 		UI ui = UI.getCurrent();
 		String name = details.name;
+		int port = details.port;
+		String image = "itzg/minecraft-server:latest";
+		List<String> environmentVariables = settingsMenu.getEnvironmentVariables();
+
+		Optional<Server> server = serverService.startCreating(name, port, serverDataPath, image, environmentVariables);
+		if (server.isEmpty()) {
+			Notification.show("A server named " + name + " already exists.", 10000, Notification.Position.BOTTOM_START)
+					.addThemeVariants(NotificationVariant.ERROR);
+			return;
+		}
+		Long serverId = server.get().getId();
 
 		Notification.show("Creating server...");
 
 		CompletableFuture.supplyAsync(() -> {
 			try {
 				return AwesomeDockerClient.createContainer(dockerClient,
-						"itzg/minecraft-server:latest",
+						image,
 						name,
 						25565,
-						details.port,
+						port,
 						serverDataPath,
-						settingsMenu.getEnvironmentVariables()
+						environmentVariables
 				);
 			} catch (InterruptedException e) {
 				throw new RuntimeException(e);
 			}
-		}).whenComplete((_, error) -> ui.access(() -> {
+		}).whenComplete((containerId, error) -> {
 			if (error != null) {
-				Notification.show("Could not create " + name + ": " + error.getMessage(), 10000, Notification.Position.BOTTOM_START)
-						.addThemeVariants(NotificationVariant.ERROR);
+				serverService.markFailed(serverId, error.getMessage());
 			} else {
-				Notification.show("Created " + name, 10000, Notification.Position.BOTTOM_START)
-						.addThemeVariants(NotificationVariant.SUCCESS);
+				serverService.markCreated(serverId, containerId);
 			}
-		}));
+
+			ui.access(() -> {
+				if (error != null) {
+					Notification.show("Could not create " + name + ": " + error.getMessage(), 10000, Notification.Position.BOTTOM_START)
+							.addThemeVariants(NotificationVariant.ERROR);
+				} else {
+					Notification.show("Created " + name, 10000, Notification.Position.BOTTOM_START)
+							.addThemeVariants(NotificationVariant.SUCCESS);
+				}
+			});
+		});
 	}
 
 	private boolean createDataFolder(String path) {
