@@ -73,8 +73,14 @@ public class ServerCreationView extends VerticalLayout {
 				.withValidator(port -> port >= 1 && port <= 65535, "Port must be between 1 and 65535")
 				.bind(details -> details.port, (details, port) -> details.port = port);
 
+		binder.forField(settingsMenu.getDataPathField())
+				.withValidator(path -> path.isEmpty() || PathUtils.isValidDataPath(path),
+						"Must be a valid absolute folder path, e.g. " + PathUtils.getDefaultDataPath())
+				.bind(details -> details.dataPath, (details, path) -> details.dataPath = path);
+
 		ServerDetails details = new ServerDetails();
 		details.port = PortUtils.findFreePort();
+		details.dataPath = PathUtils.getDefaultDataPath();
 		binder.setBean(details);
 
 		binder.addStatusChangeListener(_ -> createButton.setEnabled(binder.isValid()));
@@ -83,14 +89,21 @@ public class ServerCreationView extends VerticalLayout {
 
 	private void createServer() {
 		ServerDetails details = binder.getBean();
-		String image = "itzg/minecraft-server:latest";
+
+		String parentPath = details.dataPath.isEmpty() ? PathUtils.getDefaultDataPath() : details.dataPath;
+		String serverDataPath = Path.of(parentPath, details.name).toString();
+
+		if (!createDataFolder(serverDataPath)) {
+			return;
+		}
 
 		try {
 			String containerId = AwesomeDockerClient.createContainer(dockerClient,
-					image,
+					"itzg/minecraft-server:latest",
 					details.name,
 					25565,
 					details.port,
+					serverDataPath,
 					settingsMenu.getEnvironmentVariables()
 			);
 		} catch (InterruptedException e) {
@@ -115,5 +128,6 @@ public class ServerCreationView extends VerticalLayout {
 	private static class ServerDetails implements Serializable {
 		private String name = "";
 		private int port;
+		private String dataPath = "";
 	}
 }
