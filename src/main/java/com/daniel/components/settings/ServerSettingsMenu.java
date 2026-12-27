@@ -28,6 +28,9 @@ public class ServerSettingsMenu extends TabSheet {
 
 		Tab world = new Tab("World");
 		add(world, createWorldTabContent());
+
+		Tab docker = new Tab("Docker");
+		add(docker, createDockerTabContent());
 	}
 
 	private VerticalLayout createGeneralTabContent() {
@@ -105,6 +108,12 @@ public class ServerSettingsMenu extends TabSheet {
 		return layout;
 	}
 
+	private VerticalLayout createDockerTabContent() {
+		VerticalLayout layout = new VerticalLayout();
+
+		return layout;
+	}
+
 	private NumberField createMemoryField() {
 		NumberField memoryPicker = createIntegerFieldComponent("Memory", 0.5, 64, 2);
 		memoryPicker.setStep(0.5);
@@ -126,6 +135,8 @@ public class ServerSettingsMenu extends TabSheet {
 		numberField.setStepButtonsVisible(true);
 		return numberField;
 	}
+
+
 
 	public List<String> getEnvironmentVariables() {
 		return settings.entrySet().stream()
