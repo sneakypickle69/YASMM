@@ -6,6 +6,7 @@ import com.daniel.services.server.ServerService;
 import com.daniel.utils.docker.AwesomeDockerClient;
 import com.daniel.utils.paths.PathUtils;
 import com.daniel.utils.ports.PortUtils;
+import com.daniel.views.overview.OverviewView;
 import com.github.dockerjava.api.DockerClient;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -118,6 +119,8 @@ public class ServerCreationView extends VerticalLayout {
 			return;
 		}
 		Long serverId = server.get().getId();
+
+		ui.navigate(OverviewView.class);
 
 		Notification.show("Creating server...");
 
