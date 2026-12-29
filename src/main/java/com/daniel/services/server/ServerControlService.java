@@ -123,7 +123,7 @@ public class ServerControlService {
 
 	private boolean waitUntilReady(Server server) {
 		while (!stopRequests.contains(server.getId())) {
-			var state = dockerClient.inspectContainerCmd(server.getContainerId()).exec().getState();
+			var state = AwesomeDockerClient.inspectContainer(dockerClient, server.getContainerId()).getState();
 			String health = state.getHealth() == null ? "healthy" : state.getHealth().getStatus();
 			if (!Boolean.TRUE.equals(state.getRunning())) {
 				if (stopRequests.contains(server.getId())) {
