@@ -19,11 +19,13 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 
 public class ServerSettingsMenu extends TabSheet {
 	private final HashMap<String, String> settings;
 	private IntegerField portField;
 	private TextField dataPathField;
+	private ServerIconUpload iconUpload;
 
 	public ServerSettingsMenu() {
 		settings = new HashMap<>();
@@ -44,6 +46,9 @@ public class ServerSettingsMenu extends TabSheet {
 
 		layout.add(createPickerComponents());
 		layout.add(createMemoryField());
+
+		iconUpload = new ServerIconUpload();
+		layout.add(iconUpload);
 
 		return layout;
 	}
@@ -171,6 +176,14 @@ public class ServerSettingsMenu extends TabSheet {
 
 	public TextField getDataPathField() {
 		return dataPathField;
+	}
+
+	public Optional<byte[]> getIcon() {
+		return iconUpload.getIcon();
+	}
+
+	public String getVersion() {
+		return settings.get("VERSION");
 	}
 
 	public List<String> getEnvironmentVariables() {
