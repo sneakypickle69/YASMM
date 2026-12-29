@@ -55,4 +55,8 @@ public class AwesomeDockerClient {
     public static void runContainer(DockerClient client, String containerId) {
         client.startContainerCmd(containerId).exec();
     }
+
+    public static void stopContainer(DockerClient client, String containerId, int timeoutSeconds) {
+        client.stopContainerCmd(containerId).withTimeout(timeoutSeconds).exec();
+    }
 }
