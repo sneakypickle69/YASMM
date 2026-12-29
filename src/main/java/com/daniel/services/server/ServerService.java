@@ -17,12 +17,17 @@ import java.util.Optional;
 @Service
 public class ServerService {
 	private final ServerRepository serverRepository;
+	private final ServerControlService controlService;
+	private final ServerSyncService syncService;
 
-	public ServerService(ServerRepository serverRepository) {
+	public ServerService(ServerRepository serverRepository, ServerControlService controlService, ServerSyncService syncService) {
 		this.serverRepository = serverRepository;
+		this.controlService = controlService;
+		this.syncService = syncService;
 	}
 
 	public Optional<Server> startCreating(String name, int port, String dataPath, String image, List<String> environmentVariables) {
+		syncService.sync();
 		Server server = serverRepository.findByName(name).orElseGet(() -> new Server(name));
 		if (server.getId() != null && server.getStatus() != ServerStatus.FAILED) {
 			return Optional.empty();
@@ -39,13 +44,13 @@ public class ServerService {
 	public void markCreated(Long serverId, String containerId) {
 		Server server = serverRepository.findById(serverId).orElseThrow();
 		server.markCreated(containerId);
-		serverRepository.save(server);
+		controlService.finishCreation(serverRepository.save(server));
 	}
 
 	public void markFailed(Long serverId, String message) {
 		Server server = serverRepository.findById(serverId).orElseThrow();
 		server.markFailed(message);
-		serverRepository.save(server);
+		controlService.finishCreation(serverRepository.save(server));
 	}
 
 	@PostConstruct
@@ -64,7 +69,7 @@ public class ServerService {
 
 	private void recoverServer(DockerClient dockerClient, Server server) {
 		try {
-			markCreated(server.getId(), dockerClient.inspectContainerCmd(server.getName()).exec().getId());
+			markCreated(server.getId(), AwesomeDockerClient.inspectContainer(dockerClient, server.getName()).getId());
 		} catch (NotFoundException e) {
 			markFailed(server.getId(), "YASMM was stopped while the server was being created");
 		}
