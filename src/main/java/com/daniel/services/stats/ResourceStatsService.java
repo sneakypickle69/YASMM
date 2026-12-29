@@ -5,7 +5,6 @@ import com.daniel.repositories.ServerRepository;
 import com.daniel.utils.docker.AwesomeDockerClient;
 import com.daniel.utils.logger.AwesomeLogger;
 import com.github.dockerjava.api.DockerClient;
-import com.github.dockerjava.api.async.ResultCallback;
 import com.github.dockerjava.api.model.Container;
 import com.github.dockerjava.api.model.Statistics;
 import com.github.dockerjava.api.model.StatisticNetworksConfig;
@@ -32,7 +31,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 @Service
@@ -130,7 +128,7 @@ public class ResourceStatsService {
 
 	private void updateRunningContainers() {
 		try {
-			runningContainers = dockerClient.listContainersCmd().exec().stream()
+			runningContainers = AwesomeDockerClient.listContainers(dockerClient, false).stream()
 					.collect(Collectors.toMap(Container::getId, Container::getStatus));
 		} catch (RuntimeException e) {
 			runningContainers = Map.of();
@@ -150,7 +148,7 @@ public class ResourceStatsService {
 				.map(Server::getContainerId)
 				.filter(Objects::nonNull)
 				.collect(Collectors.toSet());
-		List<StatisticNetworksConfig> networks = dockerClient.listContainersCmd().exec().parallelStream()
+		List<StatisticNetworksConfig> networks = AwesomeDockerClient.listContainers(dockerClient, false).parallelStream()
 				.map(Container::getId)
 				.filter(containerIds::contains)
 				.map(this::readNetworks)
@@ -165,22 +163,17 @@ public class ResourceStatsService {
 	}
 
 	private Collection<StatisticNetworksConfig> readNetworks(String containerId) {
-		AtomicReference<Statistics> result = new AtomicReference<>();
-		try (var callback = new ResultCallback.Adapter<Statistics>() {
-			@Override
-			public void onNext(Statistics statistics) {
-				result.set(statistics);
-			}
-		}) {
-			dockerClient.statsCmd(containerId).withNoStream(true).exec(callback).awaitCompletion(10, TimeUnit.SECONDS);
+		try {
+			return AwesomeDockerClient.readStatistics(dockerClient, containerId)
+					.map(Statistics::getNetworks)
+					.map(Map::values)
+					.orElse(List.of());
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 		} catch (IOException | RuntimeException e) {
 			AwesomeLogger.warn("Could not read the network stats of " + containerId + ": " + e.getMessage());
 		}
-
-		Statistics statistics = result.get();
-		return statistics == null || statistics.getNetworks() == null ? List.of() : statistics.getNetworks().values();
+		return List.of();
 	}
 
 	private void updateStorageUsage() {
