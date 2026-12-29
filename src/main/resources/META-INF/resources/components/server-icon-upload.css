@@ -1,0 +1,22 @@
+.server-icon-upload {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.server-icon-upload-content {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+
+.server-icon-preview {
+	width: 64px;
+	height: 64px;
+	border-radius: var(--vaadin-radius-m);
+	image-rendering: pixelated;
+}
+
+.server-icon-upload vaadin-upload {
+	width: 20rem;
+}
