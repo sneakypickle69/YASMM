@@ -2,6 +2,7 @@ package com.daniel.views.overview;
 
 import com.daniel.components.overview.ResourceOverview;
 import com.daniel.components.overview.ServerList;
+import com.daniel.components.server.ServerActions;
 import com.daniel.repositories.ServerRepository;
 import com.daniel.services.server.ServerControlService;
 import com.daniel.services.server.ServerSyncService;
@@ -14,7 +15,7 @@ import com.vaadin.flow.router.Route;
 @Route("")
 public class OverviewView extends VerticalLayout {
     public OverviewView(ServerRepository serverRepository, ServerControlService controlService, ResourceStatsService statsService,
-                        ServerSyncService syncService) {
-        add(new ResourceOverview(statsService), new ServerList(serverRepository, controlService, statsService, syncService));
+                        ServerSyncService syncService, ServerActions actions) {
+        add(new ResourceOverview(statsService), new ServerList(serverRepository, controlService, statsService, syncService, actions));
     }
 }
