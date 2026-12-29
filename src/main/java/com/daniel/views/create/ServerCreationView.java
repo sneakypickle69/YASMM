@@ -22,7 +22,9 @@ import com.vaadin.flow.router.Route;
 
 import java.io.IOException;
 import java.io.Serializable;
+import java.lang.module.ModuleDescriptor.Version;
 import java.nio.file.AccessDeniedException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -109,7 +111,7 @@ public class ServerCreationView extends VerticalLayout {
 		UI ui = UI.getCurrent();
 		String name = details.name;
 		int port = details.port;
-		String image = "itzg/minecraft-server:latest";
+		String image = getImage(settingsMenu.getVersion());
 		List<String> environmentVariables = settingsMenu.getEnvironmentVariables();
 
 		Optional<Server> server = serverService.startCreating(name, port, serverDataPath, image, environmentVariables);
@@ -119,6 +121,7 @@ public class ServerCreationView extends VerticalLayout {
 			return;
 		}
 		Long serverId = server.get().getId();
+		settingsMenu.getIcon().ifPresent(icon -> saveIcon(serverDataPath, icon));
 
 		ui.navigate(OverviewView.class);
 
@@ -154,6 +157,28 @@ public class ServerCreationView extends VerticalLayout {
 				}
 			});
 		});
+	}
+
+	private static String getImage(String minecraftVersion) {
+		Version version = Version.parse(minecraftVersion);
+		String tag = "java8";
+		if (version.compareTo(Version.parse("26.1")) >= 0) {
+			tag = "latest";
+		} else if (version.compareTo(Version.parse("1.20.5")) >= 0) {
+			tag = "java21";
+		} else if (version.compareTo(Version.parse("1.17")) >= 0) {
+			tag = "java17";
+		}
+		return "itzg/minecraft-server:" + tag;
+	}
+
+	private void saveIcon(String dataPath, byte[] icon) {
+		try {
+			Files.write(Path.of(dataPath, "server-icon.png"), icon);
+		} catch (IOException e) {
+			Notification.show("Could not save the server icon.", 10000, Notification.Position.BOTTOM_START)
+					.addThemeVariants(NotificationVariant.ERROR);
+		}
 	}
 
 	private boolean createDataFolder(String path) {
