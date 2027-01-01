@@ -1,6 +1,7 @@
 package com.daniel.base.ui;
 
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.page.ColorScheme;
 import com.vaadin.flow.server.VaadinRequest;
 import jakarta.servlet.http.Cookie;
@@ -9,22 +10,28 @@ import java.util.Arrays;
 import java.util.Optional;
 
 public enum ColorTheme {
-	AUTO("Auto", ColorScheme.Value.LIGHT_DARK),
-	LIGHT("Light", ColorScheme.Value.LIGHT),
-	DARK("Dark", ColorScheme.Value.DARK);
+	AUTO("Auto", VaadinIcon.ADJUST, ColorScheme.Value.LIGHT_DARK),
+	LIGHT("Light", VaadinIcon.SUN_O, ColorScheme.Value.LIGHT),
+	DARK("Dark", VaadinIcon.MOON_O, ColorScheme.Value.DARK);
 
 	private static final String COOKIE_NAME = "yasmm-color-theme";
 
 	private final String title;
+	private final VaadinIcon icon;
 	private final ColorScheme.Value colorScheme;
 
-	ColorTheme(String title, ColorScheme.Value colorScheme) {
+	ColorTheme(String title, VaadinIcon icon, ColorScheme.Value colorScheme) {
 		this.title = title;
+		this.icon = icon;
 		this.colorScheme = colorScheme;
 	}
 
 	public String getTitle() {
 		return title;
+	}
+
+	public VaadinIcon getIcon() {
+		return icon;
 	}
 
 	public void apply() {
