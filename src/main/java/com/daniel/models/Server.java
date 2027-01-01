@@ -58,13 +58,22 @@ public class Server {
 	}
 
 	public void startCreating(int port, String dataPath, String image, List<String> environmentVariables) {
-		this.port = port;
 		this.dataPath = dataPath;
-		this.image = image;
-		readSettings(environmentVariables);
+		changeSettings(port, image, environmentVariables);
 		status = ServerStatus.CREATING;
 		containerId = null;
 		errorMessage = null;
+	}
+
+	public void update(int port, String image, List<String> environmentVariables, String containerId) {
+		changeSettings(port, image, environmentVariables);
+		markCreated(containerId);
+	}
+
+	private void changeSettings(int port, String image, List<String> environmentVariables) {
+		this.port = port;
+		this.image = image;
+		readSettings(environmentVariables);
 	}
 
 	private void readSettings(List<String> environmentVariables) {
