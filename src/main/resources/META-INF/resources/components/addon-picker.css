@@ -1,0 +1,117 @@
+.addon-picker {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1.5rem;
+	box-sizing: border-box;
+	width: min(100%, 64rem);
+	padding: 1rem;
+	border: 1px solid var(--vaadin-border-color-secondary);
+	border-radius: var(--vaadin-radius-l);
+}
+
+.addon-picker[hidden] {
+	display: none;
+}
+
+.addon-picker > div {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	min-width: 0;
+	height: 26rem;
+}
+
+.addon-picker h3 {
+	margin: 0;
+	font-size: 1.2rem;
+	line-height: 2rem;
+}
+
+.addon-picker-added-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.addon-picker-added-header vaadin-upload {
+	padding: 0;
+	border: none;
+	background: none;
+}
+
+.addon-picker-added-header vaadin-upload vaadin-upload-file-list {
+	display: none;
+}
+
+.addon-picker-list {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.5rem;
+	min-height: 0;
+	overflow-y: auto;
+	scrollbar-width: thin;
+}
+
+.addon-picker-list > vaadin-button {
+	flex: none;
+}
+
+.addon-picker-row {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-radius: 1rem;
+}
+
+.addon-picker-icon {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 0.5rem;
+	object-fit: cover;
+}
+
+.addon-picker-info {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.addon-picker-name {
+	overflow-wrap: anywhere;
+	font-weight: 600;
+}
+
+.addon-picker-description {
+	overflow: hidden;
+	color: var(--vaadin-text-color-secondary);
+	font-size: 0.85rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.addon-picker-row vaadin-button {
+	flex: none;
+	width: 2.5rem;
+	height: 2.5rem;
+	padding: 0;
+}
+
+.addon-picker-message {
+	color: var(--vaadin-text-color-secondary);
+}
+
+@media (max-width: 900px) {
+	.addon-picker {
+		grid-template-columns: 1fr;
+	}
+}
