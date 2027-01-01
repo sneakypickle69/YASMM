@@ -10,6 +10,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 @Component
@@ -26,7 +27,8 @@ public class ServerActions {
 
 	public ServerState getState(Server server) {
 		return new ServerState(server, server.getStatus(), isRunning(server), isStarting(server),
-				controlService.isBusy(server), controlService.isStartQueued(server), syncService.isFolderMissing(server));
+				controlService.isBusy(server), controlService.isStartQueued(server), syncService.isFolderMissing(server),
+				controlService.isUpdating(server));
 	}
 
 	public void toggle(ServerState state) {
@@ -40,6 +42,13 @@ public class ServerActions {
 		} else {
 			start(ui, state);
 		}
+	}
+
+	public void update(Server server, int port, String image, List<String> environmentVariables) {
+		UI ui = UI.getCurrent();
+		Notification.show("Updating " + server.getName() + "...");
+		controlService.update(server, port, image, environmentVariables)
+				.whenComplete((_, error) -> ui.access(() -> showResult(server, "update", "Updated", error)));
 	}
 
 	private void start(UI ui, ServerState state) {
