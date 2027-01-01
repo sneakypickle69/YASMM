@@ -1,0 +1,104 @@
+.server-console {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.75rem;
+	min-width: 0;
+	min-height: 0;
+}
+
+.server-console-title {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.server-console-help {
+	width: 1.2rem;
+	height: 1.2rem;
+	cursor: help;
+	opacity: 0.55;
+}
+
+.server-console vaadin-tabsheet {
+	flex: 1;
+	min-height: 0;
+}
+
+.server-console-tab {
+	position: absolute;
+	inset: 0 0.75rem 0.75rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.server-console-tab[hidden] {
+	display: none;
+}
+
+.server-console-output {
+	display: flex;
+	flex: 1;
+	flex-direction: column-reverse;
+	min-height: 0;
+	padding: 0.75rem 1rem;
+	overflow-y: auto;
+	border-radius: 1rem;
+	background: #16181d;
+	color-scheme: dark;
+	scrollbar-width: thin;
+	color: #e5e7eb;
+	font-family: ui-monospace, monospace;
+	font-size: 0.85rem;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.server-console-output > div {
+	margin-bottom: auto;
+}
+
+.server-console-input-command {
+	color: #4ade80;
+	font-weight: 600;
+}
+
+.server-console-join-leave {
+	color: #fde047;
+}
+
+.server-console-death {
+	color: #f87171;
+}
+
+.server-console-achievement {
+	color: #d8b4fe;
+}
+
+.server-console-rcon {
+	color: #7dd3fc;
+}
+
+.server-console-warning {
+	color: #fb923c;
+}
+
+.server-console-error {
+	color: #fca5a5;
+}
+
+.server-console-export {
+	align-self: flex-end;
+}
+
+.server-console-input {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.server-console-input vaadin-text-field {
+	flex: 1;
+	min-width: 0;
+}
