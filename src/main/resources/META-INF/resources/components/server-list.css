@@ -63,6 +63,7 @@
 }
 
 .server-card-name {
+	color: inherit;
 	font-size: 1.15rem;
 	font-weight: 600;
 	text-decoration: underline;
