@@ -30,6 +30,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -52,13 +53,20 @@ public class AddonPicker extends Div {
 	private final Map<String, Button> addButtons = new HashMap<>();
 	private final Map<Project, List<ProjectFile>> selectedProjects = new LinkedHashMap<>();
 	private final Map<String, Path> uploads = new LinkedHashMap<>();
+	private final List<String> installedFiles;
+	private final Set<String> removedFiles = new LinkedHashSet<>();
 	private final Set<String> loadingProjects = new HashSet<>();
 	private String minecraftVersion;
 	private int searchRequest;
 	private int resultCount;
 
 	public AddonPicker(AddonType type, ModrinthService modrinthService) {
+		this(type, modrinthService, List.of());
+	}
+
+	public AddonPicker(AddonType type, ModrinthService modrinthService, List<String> installedFiles) {
 		this.type = type;
+		this.installedFiles = new ArrayList<>(installedFiles);
 		this.modrinthService = modrinthService;
 
 		search.setPlaceholder("Search " + type.getFolder() + " on Modrinth");
@@ -107,6 +115,14 @@ public class AddonPicker extends Div {
 
 	public Map<String, Path> getUploads() {
 		return Map.copyOf(uploads);
+	}
+
+	public Set<String> getRemovedFiles() {
+		return Set.copyOf(removedFiles);
+	}
+
+	public boolean isChanged() {
+		return !selectedProjects.isEmpty() || !uploads.isEmpty() || !removedFiles.isEmpty();
 	}
 
 	private Upload createUpload() {
@@ -243,7 +259,7 @@ public class AddonPicker extends Div {
 
 	private void renderAdded() {
 		added.removeAll();
-		addedTitle.setText("Added (" + (selectedProjects.size() + uploads.size()) + ")");
+		addedTitle.setText("Added (" + (selectedProjects.size() + uploads.size() + installedFiles.size()) + ")");
 		selectedProjects.forEach((project, files) -> {
 			String dependencies = files.stream()
 					.filter(file -> !file.projectId().equals(project.id()))
@@ -257,8 +273,13 @@ public class AddonPicker extends Div {
 		});
 		new ArrayList<>(uploads.keySet()).forEach(fileName -> added.add(createRow(createIcon(""), fileName, "Own file",
 				createRemoveButton(fileName, () -> deleteUpload(fileName)))));
-		if (selectedProjects.isEmpty() && uploads.isEmpty()) {
-			showMessage(added, "Everything you add here gets installed when the server is created.");
+		List.copyOf(installedFiles).forEach(fileName -> added.add(createRow(createIcon(""), fileName, "Installed",
+				createRemoveButton(fileName, () -> {
+					installedFiles.remove(fileName);
+					removedFiles.add(fileName);
+				}))));
+		if (selectedProjects.isEmpty() && uploads.isEmpty() && installedFiles.isEmpty()) {
+			showMessage(added, "The " + type.getFolder() + " you add show up here.");
 		}
 	}
 
