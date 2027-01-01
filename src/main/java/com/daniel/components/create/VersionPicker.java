@@ -12,6 +12,7 @@ import java.util.List;
 public class VersionPicker extends Div {
     private ServerSoftware serverSoftware;
 	private ListBox<String> mcVersionPicker;
+    private Runnable valueChangeListener = () -> {};
     private final VersionPickerService service = new VersionPickerService();
 
     public VersionPicker(ServerSoftware serverSoftware) {
@@ -44,11 +45,18 @@ public class VersionPicker extends Div {
 
 		if (selectedVersion != null && !selectedVersion.isEmpty() && versions.contains(selectedVersion)) {
 			mcVersionPicker.setValue(selectedVersion);
+			mcVersionPicker.getElement().executeJs("setTimeout(() => this.querySelector('[selected]')?.scrollIntoView({block: 'nearest'}), 200)");
 		} else {
 			mcVersionPicker.setValue(versions.getFirst());
 		}
 
+        mcVersionPicker.addValueChangeListener(_ -> valueChangeListener.run());
+
         return mcVersionPicker;
+    }
+
+    public void setValueChangeListener(Runnable listener) {
+        valueChangeListener = listener;
     }
 
     public void updateServerSoftware(ServerSoftware serverSoftware, String selectedVersion) {
