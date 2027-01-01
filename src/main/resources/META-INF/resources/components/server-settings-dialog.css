@@ -1,0 +1,21 @@
+.server-settings-dialog .server-settings-menu {
+	min-width: 0;
+}
+
+.server-settings-dialog vaadin-horizontal-layout {
+	width: 100%;
+}
+
+.server-settings-dialog .picker {
+	flex: 1;
+	min-width: 0;
+}
+
+.server-settings-dialog .picker-list-box {
+	width: 100%;
+	min-width: 0;
+}
+
+.server-settings-dialog .data-path-text-field {
+	width: 100%;
+}
