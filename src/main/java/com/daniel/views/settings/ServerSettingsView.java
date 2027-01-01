@@ -1,12 +1,18 @@
 package com.daniel.views.settings;
 
+import com.daniel.components.console.ServerConsole;
+import com.daniel.components.player.PlayerList;
 import com.daniel.components.server.CopyAddressButton;
 import com.daniel.components.server.ServerActions;
 import com.daniel.components.server.ServerBadge;
 import com.daniel.components.server.ServerState;
 import com.daniel.components.server.ServerToggleButton;
+import com.daniel.components.settings.ServerSettingsDialog;
 import com.daniel.models.Server;
 import com.daniel.repositories.ServerRepository;
+import com.daniel.services.server.ServerConsoleService;
+import com.daniel.services.server.ServerControlService;
+import com.daniel.services.server.ServerPlayerService;
 import com.daniel.services.server.ServerSyncService;
 import com.daniel.services.stats.ResourceStatsService;
 import com.daniel.utils.network.NetworkUtils;
@@ -15,11 +21,15 @@ import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.router.HasDynamicTitle;
@@ -36,21 +46,30 @@ public class ServerSettingsView extends VerticalLayout implements HasUrlParamete
 	private final ServerRepository serverRepository;
 	private final ResourceStatsService statsService;
 	private final ServerSyncService syncService;
+	private final ServerPlayerService playerService;
+	private final ServerConsoleService consoleService;
+	private final ServerControlService controlService;
 	private final ServerActions actions;
 	private final Div header = new Div();
+	private PlayerList playerList;
+	private ServerConsole console;
 	private String serverName;
 	private ServerState state;
 	private Registration statsRegistration;
 
 	public ServerSettingsView(ServerRepository serverRepository, ResourceStatsService statsService,
-							  ServerSyncService syncService, ServerActions actions) {
+							  ServerSyncService syncService, ServerPlayerService playerService,
+							  ServerConsoleService consoleService, ServerControlService controlService, ServerActions actions) {
 		this.serverRepository = serverRepository;
 		this.statsService = statsService;
 		this.syncService = syncService;
+		this.playerService = playerService;
+		this.consoleService = consoleService;
+		this.controlService = controlService;
 		this.actions = actions;
 
+		setSizeFull();
 		header.addClassName("server-settings-header");
-		add(header);
 	}
 
 	@Override
@@ -61,6 +80,12 @@ public class ServerSettingsView extends VerticalLayout implements HasUrlParamete
 			event.rerouteToError(NotFoundException.class, "There is no server named " + name);
 			return;
 		}
+		playerList = new PlayerList(playerService, this::renderHeader);
+		console = new ServerConsole(consoleService);
+		Div content = new Div(playerList, console);
+		content.addClassName("server-settings-content");
+		removeAll();
+		add(header, content);
 		render(actions.getState(server.get()));
 	}
 
@@ -90,17 +115,24 @@ public class ServerSettingsView extends VerticalLayout implements HasUrlParamete
 			if (!currentState.equals(state)) {
 				render(currentState);
 			}
+			playerList.refresh();
 		}, () -> UI.getCurrent().navigate(OverviewView.class));
 	}
 
 	private void render(ServerState currentState) {
 		state = currentState;
+		playerList.update(state);
+		console.update(state);
+		renderHeader();
+	}
+
+	private void renderHeader() {
 		header.removeAll();
 		header.add(createInfo(), createActions());
 	}
 
 	private Div createInfo() {
-		Div details = new Div(new Span(state.getPlayerText()));
+		Div details = new Div(new Span(state.getPlayerText(playerList.getOnlineCount())));
 		details.addClassName("server-settings-row");
 		ServerBadge.createBadges(state).forEach(details::add);
 		state.getStatusText().ifPresent(text -> {
@@ -112,8 +144,10 @@ public class ServerSettingsView extends VerticalLayout implements HasUrlParamete
 	}
 
 	private Div createActions() {
-		CopyAddressButton copyButton = new CopyAddressButton(NetworkUtils.getLocalIp() + ":" + state.server().getPort());
-		copyButton.setText("Copy IP");
+		String address = NetworkUtils.getLocalIp() + ":" + state.server().getPort();
+		CopyAddressButton copyButton = new CopyAddressButton(address);
+		copyButton.setText("IP: " + address);
+		copyButton.setIconAfterText(true);
 		copyButton.addThemeVariants(ButtonVariant.LARGE);
 
 		ServerToggleButton toggleButton = new ServerToggleButton(state, () -> {
@@ -125,6 +159,23 @@ public class ServerSettingsView extends VerticalLayout implements HasUrlParamete
 
 		Div buttons = new Div(copyButton, toggleButton);
 		buttons.addClassName("server-settings-row");
-		return buttons;
+
+		Button settingsButton = new Button("Server Settings", VaadinIcon.COG.create(), _ -> openSettings());
+		settingsButton.setIconAfterText(true);
+		settingsButton.addThemeVariants(ButtonVariant.LARGE);
+		settingsButton.setEnabled(state.canChangeSettings());
+
+		Div buttonRows = new Div(buttons, settingsButton);
+		buttonRows.addClassName("server-settings-buttons");
+		return buttonRows;
+	}
+
+	private void openSettings() {
+		try {
+			new ServerSettingsDialog(state, controlService, actions).open();
+		} catch (RuntimeException e) {
+			Notification.show("Could not load the settings: " + e.getMessage(), 10000, Notification.Position.BOTTOM_START)
+					.addThemeVariants(NotificationVariant.ERROR);
+		}
 	}
 }
