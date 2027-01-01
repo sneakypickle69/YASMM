@@ -20,8 +20,44 @@
 	gap: 0.5rem 0.75rem;
 }
 
-.server-settings-header vaadin-button {
+.server-settings-buttons {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0.5rem;
+}
+
+.server-settings-buttons vaadin-button {
 	height: 3rem;
 	padding-inline: 1.25rem;
 	font-size: 1.1rem;
+}
+
+.server-settings-content {
+	display: flex;
+	flex: 1;
+	gap: clamp(3rem, 7%, 8rem);
+	width: 100%;
+	min-height: 24rem;
+	margin-block: 0.75rem 1.5rem;
+}
+
+.server-settings-content h3 {
+	margin: 0;
+	font-size: 1.25rem;
+	line-height: 1.5rem;
+}
+
+@media (max-width: 1200px) {
+	.server-settings-content {
+		flex: none;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	.server-settings-content > div {
+		flex: none;
+		width: 100%;
+		height: 26rem;
+	}
 }
