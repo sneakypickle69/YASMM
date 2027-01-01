@@ -28,3 +28,18 @@ html {
     color: var(--vaadin-text-color-secondary);
     font-size: var(--aura-font-size-s);
 }
+
+.top-bar {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    padding-inline: 0.5rem;
+}
+
+.user-menu-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
