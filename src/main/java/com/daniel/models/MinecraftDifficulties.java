@@ -25,6 +25,15 @@ public enum MinecraftDifficulties {
         return name;
     }
 
+    public static MinecraftDifficulties getByValue(String value) {
+        for (MinecraftDifficulties entry : values()) {
+            if (String.valueOf(entry.getValue()).equals(value)) {
+                return entry;
+            }
+        }
+        return NORMAL;
+    }
+
     public static List<String> getAllDifficulties() {
         List<String> difficulties = new ArrayList<>();
         for (MinecraftDifficulties difficulty : values()) {
