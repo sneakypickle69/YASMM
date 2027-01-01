@@ -153,7 +153,15 @@ public class ServerSettingsView extends VerticalLayout implements HasUrlParamete
 			state.getStatusDetails().ifPresent(status::setTitle);
 			details.add(status);
 		});
-		return new Div(new H2(serverName), details);
+
+		Button backButton = new Button(VaadinIcon.ARROW_LEFT.create(), _ -> UI.getCurrent().navigate(OverviewView.class));
+		backButton.addThemeVariants(ButtonVariant.LARGE, ButtonVariant.TERTIARY);
+		backButton.setTooltipText("Back to the overview");
+		backButton.setAriaLabel("Back to the overview");
+
+		Div info = new Div(backButton, new Div(new H2(serverName), details));
+		info.addClassName("server-settings-info");
+		return info;
 	}
 
 	private Div createActions() {
