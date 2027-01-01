@@ -43,3 +43,16 @@ html {
     align-items: center;
     gap: 0.5rem;
 }
+
+.user-menu vaadin-menu-bar-button {
+    --vaadin-button-text-color: var(--vaadin-text-color);
+}
+
+.user-menu-parent::part(checkmark) {
+    display: none;
+}
+
+.user-menu-parent[aria-haspopup='true']::after {
+    order: -1;
+    rotate: 90deg;
+}
