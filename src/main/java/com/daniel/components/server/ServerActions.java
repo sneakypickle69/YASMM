@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 @Component
 public class ServerActions {
@@ -45,9 +46,13 @@ public class ServerActions {
 	}
 
 	public void update(Server server, int port, String image, List<String> environmentVariables) {
+		update(server, () -> controlService.update(server, port, image, environmentVariables));
+	}
+
+	public void update(Server server, Supplier<CompletableFuture<Boolean>> update) {
 		UI ui = UI.getCurrent();
 		Notification.show("Updating " + server.getName() + "...");
-		controlService.update(server, port, image, environmentVariables)
+		update.get()
 				.whenComplete((_, error) -> ui.access(() -> showResult(server, "update", "Updated", error)));
 	}
 
