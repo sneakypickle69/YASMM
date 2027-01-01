@@ -40,6 +40,10 @@ public class ServerSoftwarePicker extends Div {
         return softwarePicker;
     }
 
+    public void addValueChangeListener(Runnable listener) {
+        softwarePicker.addValueChangeListener(_ -> listener.run());
+    }
+
     public ServerSoftware getValue() {
         return ServerSoftware.getByValue(softwarePicker.getValue());
     }
