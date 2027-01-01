@@ -17,6 +17,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Optional;
 
 @StyleSheet("components/server-icon-upload.css")
@@ -25,11 +26,14 @@ public class ServerIconUpload extends Div {
 	private static final int ICON_SIZE = 64;
 	private static final int MAX_FILE_SIZE = 5 * 1024 * 1024;
 
+	private final Optional<Path> currentIcon;
 	private final Image preview = new Image(DEFAULT_ICON, "Server icon preview");
 	private final Upload upload = new Upload(UploadHandler.inMemory((_, data) -> setIcon(data)));
 	private byte[] icon;
 
-	public ServerIconUpload() {
+	public ServerIconUpload(Optional<Path> currentIcon) {
+		this.currentIcon = currentIcon;
+		showCurrentIcon();
 		addClassName("server-icon-upload");
 		preview.addClassName("server-icon-preview");
 
@@ -63,7 +67,13 @@ public class ServerIconUpload extends Div {
 
 	private void removeIcon() {
 		icon = null;
-		preview.setSrc(DEFAULT_ICON);
+		showCurrentIcon();
+	}
+
+	private void showCurrentIcon() {
+		currentIcon.ifPresentOrElse(
+				path -> preview.setSrc(DownloadHandler.forFile(path.toFile()).inline()),
+				() -> preview.setSrc(DEFAULT_ICON));
 	}
 
 	private void showError(String message) {
