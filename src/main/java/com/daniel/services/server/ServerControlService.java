@@ -24,6 +24,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Service
@@ -93,6 +94,14 @@ public class ServerControlService {
 	}
 
 	public CompletableFuture<Boolean> update(Server server, int port, String image, List<String> environmentVariables) {
+		return runUpdate(server, () -> recreateContainer(server, port, image, environmentVariables));
+	}
+
+	public CompletableFuture<Boolean> updateFiles(Server server, Supplier<Runnable> download) {
+		return runUpdate(server, () -> replaceFiles(server, download.get()));
+	}
+
+	private CompletableFuture<Boolean> runUpdate(Server server, Supplier<Boolean> update) {
 		if (!busyServerIds.add(server.getId())) {
 			return CompletableFuture.failedFuture(new IllegalStateException("The server is busy, try again in a moment"));
 		}
@@ -100,7 +109,7 @@ public class ServerControlService {
 		updatingServerIds.add(server.getId());
 		return CompletableFuture.supplyAsync(() -> {
 			try {
-				return recreateContainer(server, port, image, environmentVariables);
+				return update.get();
 			} finally {
 				updatingServerIds.remove(server.getId());
 				busyServerIds.remove(server.getId());
@@ -158,6 +167,25 @@ public class ServerControlService {
 				statsService.refreshRunningContainers();
 			}
 		}, executor);
+	}
+
+	private boolean replaceFiles(Server server, Runnable change) {
+		String containerId = server.getContainerId();
+		boolean running = Boolean.TRUE.equals(AwesomeDockerClient.inspectContainer(dockerClient, containerId).getState().getRunning());
+		if (running) {
+			stopRequests.add(server.getId());
+			AwesomeDockerClient.stopContainer(dockerClient, containerId, STOP_TIMEOUT_SECONDS);
+		}
+
+		try {
+			change.run();
+		} catch (RuntimeException e) {
+			if (running) {
+				AwesomeDockerClient.runContainer(dockerClient, containerId);
+			}
+			throw e;
+		}
+		return running;
 	}
 
 	private boolean recreateContainer(Server server, int port, String image, List<String> environmentVariables) {
@@ -218,7 +246,7 @@ public class ServerControlService {
 	private CompletableFuture<Boolean> startUpdated(Long serverId) {
 		return start(serverRepository.findById(serverId).orElseThrow()).exceptionally(error -> {
 			Throwable cause = error.getCause() == null ? error : error.getCause();
-			throw new IllegalStateException("The settings were saved, but the server did not start: " + cause.getMessage());
+			throw new IllegalStateException("The changes were saved, but the server did not start: " + cause.getMessage());
 		});
 	}
 
