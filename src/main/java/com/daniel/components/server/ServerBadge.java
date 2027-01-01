@@ -18,7 +18,11 @@ public class ServerBadge extends Span {
 		if (state.server().getVersion() != null) {
 			badges.add(new ServerBadge(state.server().getVersion()));
 		}
-		if (state.stopping()) {
+		if (state.updating()) {
+			ServerBadge badge = new ServerBadge("Updating...");
+			badge.addClassName("server-badge-starting");
+			badges.add(badge);
+		} else if (state.stopping()) {
 			ServerBadge badge = new ServerBadge("Stopping...");
 			badge.addClassName("server-badge-stopping");
 			badges.add(badge);
