@@ -14,6 +14,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.streams.DownloadHandler;
 
 import java.nio.file.Path;
@@ -49,12 +50,12 @@ public class ServerCard extends Div {
 	}
 
 	private Div createInfo(ServerState state, String address) {
-		Span name = new Span(state.server().getName());
+		RouterLink name = new RouterLink(state.server().getName(), ServerSettingsView.class, state.server().getName());
 		name.addClassName("server-card-name");
 		Div title = new Div(name);
 		title.addClassName("server-card-row");
 		ServerBadge.createBadges(state).forEach(title::add);
-		title.add(new Span(state.getPlayerText()));
+		title.add(new Span(state.getPlayerText(0)));
 
 		CopyAddressButton copyButton = new CopyAddressButton(address);
 		copyButton.addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
