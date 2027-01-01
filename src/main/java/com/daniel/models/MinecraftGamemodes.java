@@ -25,6 +25,15 @@ public enum MinecraftGamemodes {
         return name;
     }
 
+    public static MinecraftGamemodes getByValue(String value) {
+        for (MinecraftGamemodes entry : values()) {
+            if (String.valueOf(entry.getValue()).equals(value)) {
+                return entry;
+            }
+        }
+        return SURVIVAL;
+    }
+
     public static List<String> getAllGamemodes() {
         List<String> names = new ArrayList<>();
         for (MinecraftGamemodes gamemode : values()) {
