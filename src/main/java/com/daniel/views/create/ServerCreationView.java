@@ -1,7 +1,11 @@
 package com.daniel.views.create;
 
+import com.daniel.components.addons.AddonPicker;
 import com.daniel.components.settings.ServerSettingsMenu;
+import com.daniel.models.AddonType;
 import com.daniel.models.Server;
+import com.daniel.services.create.ModrinthService;
+import com.daniel.services.create.ModrinthService.ProjectFile;
 import com.daniel.services.server.ServerService;
 import com.daniel.utils.docker.AwesomeDockerClient;
 import com.daniel.utils.paths.PathUtils;
@@ -22,11 +26,13 @@ import com.vaadin.flow.router.Route;
 
 import java.io.IOException;
 import java.io.Serializable;
-import java.lang.module.ModuleDescriptor.Version;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -39,21 +45,40 @@ public class ServerCreationView extends VerticalLayout {
 	DockerClient dockerClient;
 	private final Binder<ServerDetails> binder = new Binder<>();
 	private final ServerService serverService;
+	private final ModrinthService modrinthService;
+	private final List<AddonPicker> addonPickers;
 
-    public ServerCreationView(ServerService serverService) {
+    public ServerCreationView(ServerService serverService, ModrinthService modrinthService) {
 		this.serverService = serverService;
+		this.modrinthService = modrinthService;
+		addonPickers = Arrays.stream(AddonType.values()).map(type -> new AddonPicker(type, modrinthService)).toList();
 		initServerNameTextField();
 		initServerSettingsMenu();
 		initCreateButton();
 		initBinder();
 		dockerClient = AwesomeDockerClient.buildDockerClient();
 
-        add(serverNameField, settingsMenu, createButton);
+        add(serverNameField, settingsMenu);
+		addonPickers.forEach(this::add);
+		add(createButton);
     }
 
 	private void initServerSettingsMenu() {
 		settingsMenu = new ServerSettingsMenu();
 		settingsMenu.addClassName("server-settings-menu");
+		settingsMenu.addVersionChangeListener(this::updateAddonPickers);
+		updateAddonPickers();
+	}
+
+	private void updateAddonPickers() {
+		Optional<AddonType> type = settingsMenu.getSoftware().getAddonType();
+		addonPickers.forEach(picker -> {
+			boolean visible = type.filter(picker.getType()::equals).isPresent();
+			picker.setVisible(visible);
+			if (visible) {
+				picker.setMinecraftVersion(settingsMenu.getVersion());
+			}
+		});
 	}
 
     private void initServerNameTextField() {
@@ -100,6 +125,11 @@ public class ServerCreationView extends VerticalLayout {
 
 	private void createServer() {
 		ServerDetails details = binder.getBean();
+		Optional<AddonPicker> addonPicker = addonPickers.stream().filter(AddonPicker::isVisible).findFirst();
+		if (addonPicker.filter(AddonPicker::isLoading).isPresent()) {
+			Notification.show("Some mods or plugins are still loading, try again in a moment.");
+			return;
+		}
 
 		String parentPath = details.dataPath.isEmpty() ? PathUtils.getDefaultDataPath() : details.dataPath;
 		String serverDataPath = Path.of(parentPath, details.name).toString();
@@ -111,7 +141,7 @@ public class ServerCreationView extends VerticalLayout {
 		UI ui = UI.getCurrent();
 		String name = details.name;
 		int port = details.port;
-		String image = getImage(settingsMenu.getVersion());
+		String image = settingsMenu.getImage();
 		List<String> environmentVariables = settingsMenu.getEnvironmentVariables();
 
 		Optional<Server> server = serverService.startCreating(name, port, serverDataPath, image, environmentVariables);
@@ -123,12 +153,17 @@ public class ServerCreationView extends VerticalLayout {
 		Long serverId = server.get().getId();
 		settingsMenu.getIcon().ifPresent(icon -> saveIcon(serverDataPath, icon));
 
+		Collection<ProjectFile> addonFiles = addonPicker.map(AddonPicker::getFiles).orElse(List.of());
+		Map<String, Path> addonUploads = addonPicker.map(AddonPicker::getUploads).orElse(Map.of());
+
 		ui.navigate(OverviewView.class);
 
 		Notification.show("Creating server...");
 
 		CompletableFuture.supplyAsync(() -> {
 			try {
+				addonPicker.ifPresent(picker -> modrinthService.install(Path.of(serverDataPath), picker.getType(), addonFiles, addonUploads));
+				AwesomeDockerClient.pullImage(dockerClient, image);
 				return AwesomeDockerClient.createContainer(dockerClient,
 						image,
 						name,
@@ -141,15 +176,16 @@ public class ServerCreationView extends VerticalLayout {
 				throw new RuntimeException(e);
 			}
 		}).whenComplete((containerId, error) -> {
+			String errorMessage = error == null ? null : error.getCause() == null ? error.getMessage() : error.getCause().getMessage();
 			if (error != null) {
-				serverService.markFailed(serverId, error.getMessage());
+				serverService.markFailed(serverId, errorMessage);
 			} else {
 				serverService.markCreated(serverId, containerId);
 			}
 
 			ui.access(() -> {
 				if (error != null) {
-					Notification.show("Could not create " + name + ": " + error.getMessage(), 10000, Notification.Position.BOTTOM_START)
+					Notification.show("Could not create " + name + ": " + errorMessage, 10000, Notification.Position.BOTTOM_START)
 							.addThemeVariants(NotificationVariant.ERROR);
 				} else {
 					Notification.show("Created " + name, 10000, Notification.Position.BOTTOM_START)
@@ -157,19 +193,6 @@ public class ServerCreationView extends VerticalLayout {
 				}
 			});
 		});
-	}
-
-	private static String getImage(String minecraftVersion) {
-		Version version = Version.parse(minecraftVersion);
-		String tag = "java8";
-		if (version.compareTo(Version.parse("26.1")) >= 0) {
-			tag = "latest";
-		} else if (version.compareTo(Version.parse("1.20.5")) >= 0) {
-			tag = "java21";
-		} else if (version.compareTo(Version.parse("1.17")) >= 0) {
-			tag = "java17";
-		}
-		return "itzg/minecraft-server:" + tag;
 	}
 
 	private void saveIcon(String dataPath, byte[] icon) {
