@@ -9,6 +9,7 @@ import com.github.dockerjava.api.model.AccessMode;
 import com.github.dockerjava.api.model.Bind;
 import com.github.dockerjava.api.model.Container;
 import com.github.dockerjava.api.model.ExposedPort;
+import com.github.dockerjava.api.model.Frame;
 import com.github.dockerjava.api.model.HostConfig;
 import com.github.dockerjava.api.model.PortBinding;
 import com.github.dockerjava.api.model.Ports;
@@ -21,14 +22,19 @@ import com.github.dockerjava.core.DockerClientImpl;
 import com.github.dockerjava.httpclient5.ApacheDockerHttpClient;
 import com.github.dockerjava.transport.DockerHttpClient;
 
+import java.io.ByteArrayOutputStream;
+import java.io.Closeable;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 public class AwesomeDockerClient {
     private static final int STATISTICS_TIMEOUT_SECONDS = 10;
+    private static final int COMMAND_TIMEOUT_SECONDS = 10;
 
     public static DockerClient buildDockerClient() {
         DockerClientConfig config = DefaultDockerClientConfig.createDefaultConfigBuilder().build();
@@ -41,11 +47,13 @@ public class AwesomeDockerClient {
         return DockerClientImpl.getInstance(config, dockerHttpClient);
     }
 
-    public static String createContainer(DockerClient client, String image, String name, int hostPort, int port, String dataPath, List<String> envVars) throws InterruptedException {
+    public static void pullImage(DockerClient client, String image) throws InterruptedException {
         client.pullImageCmd(image)
                 .exec(new PullImageResultCallback())
                 .awaitCompletion();
+    }
 
+    public static String createContainer(DockerClient client, String image, String name, int hostPort, int port, String dataPath, List<String> envVars) {
         HostConfig hostConfig = new HostConfig()
                 .withPortBindings(new PortBinding(Ports.Binding.bindPort(port), ExposedPort.tcp(hostPort)));
         if (!dataPath.isEmpty()) {
@@ -70,6 +78,14 @@ public class AwesomeDockerClient {
         client.stopContainerCmd(containerId).withTimeout(timeoutSeconds).exec();
     }
 
+    public static void renameContainer(DockerClient client, String containerId, String name) {
+        client.renameContainerCmd(containerId).withName(name).exec();
+    }
+
+    public static void removeContainer(DockerClient client, String containerId) {
+        client.removeContainerCmd(containerId).exec();
+    }
+
     public static List<Container> listContainers(DockerClient client, boolean includeStopped) {
         return client.listContainersCmd().withShowAll(includeStopped).exec();
     }
@@ -89,5 +105,75 @@ public class AwesomeDockerClient {
             client.statsCmd(containerId).withNoStream(true).exec(callback).awaitCompletion(STATISTICS_TIMEOUT_SECONDS, TimeUnit.SECONDS);
         }
         return Optional.ofNullable(result.get());
+    }
+
+    public static Closeable followLogs(DockerClient client, String containerId, int historyLines, Consumer<String> lineListener) {
+        return client.logContainerCmd(containerId)
+                .withStdOut(true)
+                .withStdErr(true)
+                .withFollowStream(true)
+                .withTail(historyLines)
+                .exec(createLineCallback(lineListener));
+    }
+
+    public static void readLogs(DockerClient client, String containerId, Consumer<String> lineListener) throws IOException, InterruptedException {
+        try (var callback = createLineCallback(lineListener)) {
+            client.logContainerCmd(containerId)
+                    .withStdOut(true)
+                    .withStdErr(true)
+                    .withTailAll()
+                    .exec(callback)
+                    .awaitCompletion();
+        }
+    }
+
+    private static ResultCallback.Adapter<Frame> createLineCallback(Consumer<String> lineListener) {
+        StringBuilder text = new StringBuilder();
+        return new ResultCallback.Adapter<>() {
+            @Override
+            public void onNext(Frame frame) {
+                text.append(new String(frame.getPayload(), StandardCharsets.UTF_8));
+                for (int end = text.indexOf("\n"); end >= 0; end = text.indexOf("\n")) {
+                    lineListener.accept(text.substring(0, end));
+                    text.delete(0, end + 1);
+                }
+            }
+
+            @Override
+            public void onComplete() {
+                if (!text.isEmpty()) {
+                    lineListener.accept(text.toString());
+                }
+                super.onComplete();
+            }
+        };
+    }
+
+    public static String runCommand(DockerClient client, String containerId, String... command) throws IOException, InterruptedException {
+        String commandId = client.execCreateCmd(containerId)
+                .withCmd(command)
+                .withAttachStdout(true)
+                .withAttachStderr(true)
+                .exec()
+                .getId();
+
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        try (var callback = new ResultCallback.Adapter<Frame>() {
+            @Override
+            public void onNext(Frame frame) {
+                output.writeBytes(frame.getPayload());
+            }
+        }) {
+            if (!client.execStartCmd(commandId).exec(callback).awaitCompletion(COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                throw new IOException("The command took too long");
+            }
+        }
+
+        String text = output.toString(StandardCharsets.UTF_8).strip();
+        Long exitCode = client.inspectExecCmd(commandId).exec().getExitCodeLong();
+        if (exitCode == null || exitCode != 0) {
+            throw new IOException(text.isEmpty() ? "The command failed" : text);
+        }
+        return text;
     }
 }
