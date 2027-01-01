@@ -11,7 +11,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.Route;
 
-@Menu(title = "Overview", icon = "icons/globe.svg", order = 0)
+@Menu(title = "Overview", icon = "vaadin:grid-big", order = 0)
 @Route("")
 public class OverviewView extends VerticalLayout {
     public OverviewView(ServerRepository serverRepository, ServerControlService controlService, ResourceStatsService statsService,
