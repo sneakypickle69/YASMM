@@ -16,16 +16,22 @@ public class UserMenu extends MenuBar {
 		addClassName("user-menu");
 		addThemeVariants(MenuBarVariant.TERTIARY);
 
-		Span content = new Span(VaadinIcon.USER.create(), new Span("Admin"));
-		content.addClassName("user-menu-content");
-		MenuItem colorThemeItem = addItem(content).getSubMenu().addItem("Color theme");
+		MenuItem colorThemeItem = addItem(createContent(VaadinIcon.USER, "Admin")).getSubMenu()
+				.addItem(createContent(VaadinIcon.PALETTE, "Color theme"));
+		colorThemeItem.addClassName("user-menu-parent");
 		for (ColorTheme theme : ColorTheme.values()) {
-			MenuItem item = colorThemeItem.getSubMenu().addItem(theme.getTitle(), _ -> selectTheme(theme));
+			MenuItem item = colorThemeItem.getSubMenu().addItem(createContent(theme.getIcon(), theme.getTitle()), _ -> selectTheme(theme));
 			item.setCheckable(true);
 			themeItems.put(theme, item);
 		}
 
 		showTheme(ColorTheme.getSaved());
+	}
+
+	private Span createContent(VaadinIcon icon, String text) {
+		Span content = new Span(icon.create(), new Span(text));
+		content.addClassName("user-menu-content");
+		return content;
 	}
 
 	private void selectTheme(ColorTheme theme) {
