@@ -33,6 +33,7 @@ import java.util.zip.ZipFile;
 public class ServerAddonService {
 	private static final String DOWNLOAD_FOLDER = ".yasmm-addons";
 	private static final Pattern PLUGIN_NAME = Pattern.compile("(?m)^name:\\s*[\"']?([^\"'#\\r\\n]+)");
+	private static final Pattern PLUGIN_FOLDER_NAME = Pattern.compile("[A-Za-z0-9_-][A-Za-z0-9_.-]*");
 
 	private final ModrinthService modrinthService;
 	private final ServerControlService controlService;
@@ -55,10 +56,10 @@ public class ServerAddonService {
 	}
 
 	public CompletableFuture<Boolean> update(Server server, AddonType type, Collection<ProjectFile> files,
-											 Map<String, Path> uploads, Set<String> removedFiles) {
+											 Map<String, Path> uploads, Set<String> removedFiles, boolean deletePluginData) {
 		return controlService.updateFiles(server, () -> {
 			Path downloadFolder = download(server, type, files, uploads);
-			return () -> replaceFiles(getFolder(server, type), downloadFolder, type, removedFiles);
+			return () -> replaceFiles(getFolder(server, type), downloadFolder, type, removedFiles, deletePluginData);
 		});
 	}
 
@@ -77,7 +78,7 @@ public class ServerAddonService {
 		}
 	}
 
-	private void replaceFiles(Path folder, Path downloadFolder, AddonType type, Set<String> removedFiles) {
+	private void replaceFiles(Path folder, Path downloadFolder, AddonType type, Set<String> removedFiles, boolean deletePluginData) {
 		try {
 			Files.createDirectories(folder);
 			List<Path> newFiles = listJars(downloadFolder.resolve(type.getFolder()));
@@ -85,8 +86,13 @@ public class ServerAddonService {
 			newFiles.forEach(file -> readId(file, type).ifPresent(newIds::add));
 
 			for (Path file : listJars(folder)) {
-				if (removedFiles.contains(file.getFileName().toString()) || readId(file, type).filter(newIds::contains).isPresent()) {
+				Optional<String> id = readId(file, type);
+				boolean replaced = id.filter(newIds::contains).isPresent();
+				if (replaced || removedFiles.contains(file.getFileName().toString())) {
 					Files.delete(file);
+					if (deletePluginData && type == AddonType.PLUGIN && !replaced) {
+						id.ifPresent(name -> deletePluginData(folder, name));
+					}
 				}
 			}
 			for (Path file : newFiles) {
@@ -96,6 +102,13 @@ public class ServerAddonService {
 			throw new IllegalStateException("Could not change the " + type.getFolder() + ": " + e.getMessage(), e);
 		} finally {
 			deleteFolder(downloadFolder);
+		}
+	}
+
+	private void deletePluginData(Path folder, String pluginName) {
+		String folderName = pluginName.replace(' ', '_');
+		if (PLUGIN_FOLDER_NAME.matcher(folderName).matches()) {
+			deleteFolder(folder.resolve(folderName));
 		}
 	}
 
