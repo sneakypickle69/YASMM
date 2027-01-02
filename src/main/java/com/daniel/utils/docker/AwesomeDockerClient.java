@@ -26,6 +26,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -107,17 +108,20 @@ public class AwesomeDockerClient {
         return Optional.ofNullable(result.get());
     }
 
-    public static Closeable followLogs(DockerClient client, String containerId, int historyLines, Consumer<String> lineListener) {
+    public static Closeable followLogsSinceStart(DockerClient client, String containerId, int historyLines,
+                                               Consumer<String> lineListener, Runnable endListener) {
+        Instant startedAt = Instant.parse(inspectContainer(client, containerId).getState().getStartedAt());
         return client.logContainerCmd(containerId)
                 .withStdOut(true)
                 .withStdErr(true)
                 .withFollowStream(true)
                 .withTail(historyLines)
-                .exec(createLineCallback(lineListener));
+                .withSince((int) Math.max(0, startedAt.getEpochSecond()))
+                .exec(createLineCallback(lineListener, endListener));
     }
 
     public static void readLogs(DockerClient client, String containerId, Consumer<String> lineListener) throws IOException, InterruptedException {
-        try (var callback = createLineCallback(lineListener)) {
+        try (var callback = createLineCallback(lineListener, () -> {})) {
             client.logContainerCmd(containerId)
                     .withStdOut(true)
                     .withStdErr(true)
@@ -127,7 +131,7 @@ public class AwesomeDockerClient {
         }
     }
 
-    private static ResultCallback.Adapter<Frame> createLineCallback(Consumer<String> lineListener) {
+    private static ResultCallback.Adapter<Frame> createLineCallback(Consumer<String> lineListener, Runnable endListener) {
         StringBuilder text = new StringBuilder();
         return new ResultCallback.Adapter<>() {
             @Override
@@ -144,6 +148,7 @@ public class AwesomeDockerClient {
                 if (!text.isEmpty()) {
                     lineListener.accept(text.toString());
                 }
+                endListener.run();
                 super.onComplete();
             }
         };
