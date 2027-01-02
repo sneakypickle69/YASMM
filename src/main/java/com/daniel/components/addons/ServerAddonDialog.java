@@ -8,6 +8,7 @@ import com.daniel.services.create.ModrinthService;
 import com.daniel.services.server.ServerAddonService;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Paragraph;
@@ -48,17 +49,21 @@ public class ServerAddonDialog extends Dialog {
 		} else if (running || !picker.getRemovedFiles().isEmpty()) {
 			confirm(running);
 		} else {
-			save();
+			save(false);
 		}
 	}
 
 	private void confirm(boolean running) {
 		ConfirmDialog dialog = new ConfirmDialog();
+		Checkbox deleteDataCheckbox = new Checkbox("Also delete their config files and saved data");
+		deleteDataCheckbox.setHelperText("This can't be undone.");
 		dialog.setHeader(running ? "Restart the server?" : "Remove " + type.getFolder() + "?");
 		if (!picker.getRemovedFiles().isEmpty()) {
 			dialog.add(new Paragraph("These " + type.getFolder() + " get deleted: " + String.join(", ", picker.getRemovedFiles())));
 			if (type == AddonType.MOD) {
 				dialog.add(new Paragraph("Blocks and items from deleted mods can disappear from the world."));
+			} else {
+				dialog.add(deleteDataCheckbox);
 			}
 		}
 		if (running) {
@@ -67,12 +72,13 @@ public class ServerAddonDialog extends Dialog {
 		dialog.setCancelable(true);
 		dialog.setConfirmText(running ? "Restart" : "Remove");
 		dialog.setConfirmButtonTheme(picker.getRemovedFiles().isEmpty() ? "primary" : "error primary");
-		dialog.addConfirmListener(_ -> save());
+		dialog.addConfirmListener(_ -> save(deleteDataCheckbox.getValue()));
 		dialog.open();
 	}
 
-	private void save() {
+	private void save(boolean deletePluginData) {
 		close();
-		actions.update(server, () -> addonService.update(server, type, picker.getFiles(), picker.getUploads(), picker.getRemovedFiles()));
+		actions.update(server, () -> addonService.update(server, type, picker.getFiles(), picker.getUploads(),
+				picker.getRemovedFiles(), deletePluginData));
 	}
 }
