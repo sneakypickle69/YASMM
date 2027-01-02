@@ -2,7 +2,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: space-between;
-	align-items: center;
+	align-items: flex-start;
 	gap: 1rem;
 	width: 100%;
 }
@@ -13,14 +13,8 @@
 	overflow-wrap: anywhere;
 }
 
-.server-settings-info {
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-}
-
 .server-settings-info vaadin-button {
-	flex: none;
+	margin-bottom: 0.5rem;
 }
 
 .server-settings-row {
