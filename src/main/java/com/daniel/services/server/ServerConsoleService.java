@@ -31,8 +31,9 @@ public class ServerConsoleService {
 	private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
 	private final Map<String, Object> commandLocks = new ConcurrentHashMap<>();
 
-	public Registration followLog(Server server, Consumer<String> listener) {
-		Closeable log = AwesomeDockerClient.followLogs(dockerClient, server.getContainerId(), HISTORY_LINES, line -> acceptLine(line, listener));
+	public Registration followLog(Server server, Consumer<String> listener, Runnable endListener) {
+		Closeable log = AwesomeDockerClient.followLogsSinceStart(dockerClient, server.getContainerId(), HISTORY_LINES,
+				line -> acceptLine(line, listener), endListener);
 		return () -> {
 			try {
 				log.close();
