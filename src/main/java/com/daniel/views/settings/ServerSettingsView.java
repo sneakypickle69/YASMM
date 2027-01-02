@@ -129,6 +129,7 @@ public class ServerSettingsView extends VerticalLayout implements HasUrlParamete
 				render(currentState);
 			}
 			playerList.refresh();
+			console.refresh();
 		}, () -> UI.getCurrent().navigate(OverviewView.class));
 	}
 
@@ -154,12 +155,9 @@ public class ServerSettingsView extends VerticalLayout implements HasUrlParamete
 			details.add(status);
 		});
 
-		Button backButton = new Button(VaadinIcon.ARROW_LEFT.create(), _ -> UI.getCurrent().navigate(OverviewView.class));
-		backButton.addThemeVariants(ButtonVariant.LARGE, ButtonVariant.TERTIARY);
-		backButton.setTooltipText("Back to the overview");
-		backButton.setAriaLabel("Back to the overview");
+		Button backButton = new Button("Back", VaadinIcon.ARROW_LEFT.create(), _ -> UI.getCurrent().navigate(OverviewView.class));
 
-		Div info = new Div(backButton, new Div(new H2(serverName), details));
+		Div info = new Div(backButton, new H2(serverName), details);
 		info.addClassName("server-settings-info");
 		return info;
 	}
