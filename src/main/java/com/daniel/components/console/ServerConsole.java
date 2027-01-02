@@ -57,6 +57,7 @@ public class ServerConsole extends Div {
 	private Server server;
 	private boolean running;
 	private Registration logRegistration;
+	private AtomicBoolean logEnded = new AtomicBoolean();
 
 	public ServerConsole(ServerConsoleService consoleService) {
 		this.consoleService = consoleService;
@@ -112,6 +113,12 @@ public class ServerConsole extends Div {
 		}
 	}
 
+	public void refresh() {
+		if (running && logEnded.get()) {
+			openLog(UI.getCurrent());
+		}
+	}
+
 	@Override
 	protected void onAttach(AttachEvent event) {
 		openLog(event.getUI());
@@ -132,6 +139,8 @@ public class ServerConsole extends Div {
 
 		Queue<String> waitingLines = new ConcurrentLinkedQueue<>();
 		AtomicBoolean updateScheduled = new AtomicBoolean();
+		AtomicBoolean ended = new AtomicBoolean();
+		logEnded = ended;
 		logRegistration = consoleService.followLog(server, line -> {
 			waitingLines.add(line);
 			if (updateScheduled.compareAndSet(false, true)) {
@@ -147,7 +156,7 @@ public class ServerConsole extends Div {
 					});
 				} catch (UIDetachedException ignored) {}
 			}
-		});
+		}, () -> ended.set(true));
 	}
 
 	private void closeLog() {
